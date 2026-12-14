@@ -98,6 +98,15 @@ export function Footer({ onNavigate }: FooterProps) {
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate({ page: 'academy' })}
+                  className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors cursor-pointer"
+                >
+                  {t('academy.brandShort')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate({ page: 'methodology' })}
                   className="text-slate-400 hover:text-emerald-400 transition-colors cursor-pointer"
                 >

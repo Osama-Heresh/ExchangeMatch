@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccountSettingsView } from './components/AccountSettingsView';
+import { AcademyView } from './components/AcademyView';
 import { AdminConsole } from './components/AdminConsole';
 import { AuthView } from './components/AuthView';
 import { CheckoutView } from './components/CheckoutView';
@@ -78,6 +79,22 @@ function parseHashToView(): AppView {
   }
   if (raw === 'terms') return { page: 'terms' };
   if (raw === 'privacy') return { page: 'privacy' };
+  if (raw.startsWith('academy')) {
+    const parts = raw.split('?');
+    const params = new URLSearchParams(parts[1] || '');
+    const pathId = params.get('path') || undefined;
+    const lessonId = params.get('lesson') || undefined;
+    const rawTab = params.get('tab');
+    const tab =
+      rawTab === 'curriculum' ||
+      rawTab === 'journeys' ||
+      rawTab === 'tools' ||
+      rawTab === 'glossary' ||
+      rawTab === 'assistant'
+        ? rawTab
+        : undefined;
+    return { page: 'academy', pathId, lessonId, tab };
+  }
   if (raw.startsWith('workspace')) {
     const parts = raw.split('?');
     const params = new URLSearchParams(parts[1] || '');
@@ -189,6 +206,14 @@ function viewToHash(view: AppView): string {
       return '#terms';
     case 'privacy':
       return '#privacy';
+    case 'academy': {
+      const params = new URLSearchParams();
+      if (view.pathId) params.set('path', view.pathId);
+      if (view.lessonId) params.set('lesson', view.lessonId);
+      if (view.tab) params.set('tab', view.tab);
+      const q = params.toString();
+      return q ? `#academy?${q}` : '#academy';
+    }
     case 'workspace':
       return view.projectId
         ? `#workspace?project=${encodeURIComponent(view.projectId)}`
@@ -543,6 +568,7 @@ export default function App() {
               onLoadSample={handleLoadSampleProject}
               onResetWizard={handleResetAssessment}
               onCompleteAssessment={handleCompleteAssessment}
+              onNavigate={navigate}
             />
           ) : (
             <MatchingResultsDashboard
@@ -699,6 +725,15 @@ export default function App() {
 
         {(view.page === 'terms' || view.page === 'privacy') && (
           <LegalDocsView docType={view.page} onNavigate={navigate} />
+        )}
+
+        {view.page === 'academy' && (
+          <AcademyView
+            initialPathId={view.pathId}
+            initialLessonId={view.lessonId}
+            initialTab={view.tab}
+            onNavigate={navigate}
+          />
         )}
       </main>
 

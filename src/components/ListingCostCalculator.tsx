@@ -30,6 +30,7 @@ import { useI18n } from '../engine/i18n/i18nContext';
 import { AiCostTimelinePanel } from './AiCostTimelinePanel';
 import { VenueMonogram } from './VenueMonogram';
 import { VerificationIndicator } from './VerificationIndicator';
+import { AcademyContextualLink } from './AcademyContextualLink';
 
 interface ListingCostCalculatorProps {
   costInput: CostCalculationInput;
@@ -232,7 +233,9 @@ export function ListingCostCalculator({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <AcademyContextualLink conceptId="undisclosed-fees" onNavigate={onNavigate} />
+              <AcademyContextualLink conceptId="listing" onNavigate={onNavigate} />
               <button
                 type="button"
                 onClick={() =>

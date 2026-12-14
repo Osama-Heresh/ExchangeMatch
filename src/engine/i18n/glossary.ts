@@ -105,4 +105,72 @@ export const TECHNICAL_GLOSSARY: Record<string, GlossaryTerm> = {
     definitionEn: 'Independent cryptographic audit verifying that an exchange holds sufficient assets to back customer balances 1:1.',
     definitionAr: 'تدقيق تشفيري مستقل يثبت أن المنصة تحتفظ بأصول كافية لتغطية أرصدة العملاء بنسبة 1:1.',
   },
+  cryptocurrency: {
+    en: 'Cryptocurrency',
+    ar: 'العملة المشفرة',
+    definitionEn: 'A digital asset secured by cryptography and recorded on a distributed ledger rather than issued by a central bank.',
+    definitionAr: 'أصل رقمي مؤمّن بالتشفير ومُسجّل على دفتر أستاذ موزع بدلاً من إصداره من بنك مركزي.',
+  },
+  blockchain: {
+    en: 'Blockchain',
+    ar: 'البلوكتشين (سلسلة الكتل)',
+    definitionEn: 'An append-only distributed ledger shared across network nodes where verified transactions are grouped into linked blocks.',
+    definitionAr: 'سجل رقمي موزع غير قابل للتعديل يتشاركه مشغّلو الشبكة، تُجمع فيه المعاملات الموثقة في كتل مترابطة.',
+  },
+  coinVsToken: {
+    en: 'Coin vs. Token',
+    ar: 'العملة الأصلية مقابل الرمز المميز',
+    definitionEn: 'A coin is native to its own independent blockchain (like BTC or ETH), while a token is issued via smart contracts on an existing blockchain (like ERC-20).',
+    definitionAr: 'العملة الأصلية (Coin) تعمل على شبكتها المستقلة مثل BTC وETH، بينما يُنشأ الرمز (Token) بعقود ذكية على شبكة قائمة.',
+  },
+  stablecoin: {
+    en: 'Stablecoin',
+    ar: 'العملة المستقرة',
+    definitionEn: 'A crypto token designed to maintain a stable value relative to a reference asset such as the US Dollar, though still subject to reserve and de-pegging risks.',
+    definitionAr: 'رمز مشفر مصمم للحفاظ على قيمة مستقرة نسبياً مقابل أصل مرجعي كالدولار، مع بقاء مخاطر الاحتياطي وفك الربط.',
+  },
+  privateKeySeed: {
+    en: 'Private Key & Seed Phrase',
+    ar: 'المفتاح الخاص وعبارة الاسترداد',
+    definitionEn: 'Secret cryptographic credentials that prove ownership and authorize on-chain transfers; anyone holding them controls the funds.',
+    definitionAr: 'بيانات تشفيرية سرية تُثبت الملكية وتفوّض التحويلات على الشبكة؛ من يمتلكها يتحكم بالأموال بالكامل.',
+  },
+  custodialVsNonCustodial: {
+    en: 'Custodial vs. Non-Custodial Wallet',
+    ar: 'المحفظة الوصائية مقابل غير الوصائية',
+    definitionEn: 'Custodial wallets delegate key custody to a platform, whereas non-custodial wallets leave full private-key control and recovery responsibility with the user.',
+    definitionAr: 'في المحفظة الوصائية تحتفظ المنصة بالمفاتيح، بينما تمنح المحفظة غير الوصائية المستخدم تحكماً كاملاً ومسؤولية الاسترداد.',
+  },
+  gasFee: {
+    en: 'Gas / Network Fee',
+    ar: 'رسوم الشبكة (الغاز)',
+    definitionEn: 'Transaction fee paid directly to blockchain validators or miners to process and confirm on-chain transactions.',
+    definitionAr: 'رسوم معاملات تُدفع مباشرة لمدققي الشبكة لمعالجة وتأكيد العمليات على البلوكتشين.',
+  },
+  orderBook: {
+    en: 'Order Book & Bid-Ask Spread',
+    ar: 'دفتر الأوامر وفارق السعر',
+    definitionEn: 'A live ledger matching buyer bids and seller asks; the spread is the gap between the highest bid and lowest ask price.',
+    definitionAr: 'سجل حي يطابق عروض الشراء وطلبات البيع؛ ويمثل الفارق الفجوة بين أعلى سعر شراء وأدنى سعر بيع.',
+  },
+  amm: {
+    en: 'Automated Market Maker',
+    ar: 'صانع السوق الآلي',
+    abbreviation: 'AMM',
+    definitionEn: 'Smart contract liquidity pools that price and execute token swaps algorithmically without a traditional centralized order book.',
+    definitionAr: 'مجمّعات سيولة ذكية تسعّر وتنفذ مبادلات الرموز خوارزمياً دون الحاجة لدفتر أوامر مركزي تقليدي.',
+  },
+  exchangeVsAggregator: {
+    en: 'Exchange vs. Market Data Aggregator',
+    ar: 'منصة التداول مقابل مجمّع بيانات السوق',
+    definitionEn: 'An exchange executes trades between buyers and sellers; a market data platform (like CoinMarketCap or CoinGecko) indexes prices and metadata without executing custody or matching orders.',
+    definitionAr: 'منصة التداول تنفذ الصفقات؛ أما مجمّع البيانات (مثل CoinMarketCap) فيعرض الأسعار والبيانات فقط ولا يعني الإدراج فيه توفر تداول.',
+  },
+  washTrading: {
+    en: 'Wash Trading',
+    ar: 'التداول الوهمي',
+    definitionEn: 'Artificially inflating reported trading volume by trading between coordinated accounts to create a misleading appearance of liquidity.',
+    definitionAr: 'تضخيم حجم التداول المعلن اصطناعياً عبر صفقات بين حسابات منسقة لإعطاء انطباع مضلل بالسيولة.',
+  },
 };
+

@@ -34,6 +34,7 @@ import {
 } from '../engine/verificationEngine';
 import { VenueMonogram } from './VenueMonogram';
 import { VerificationIndicator } from './VerificationIndicator';
+import { AcademyContextualLink } from './AcademyContextualLink';
 
 interface ExchangeExplorerProps {
   initialCategory?: 'ALL' | VenueCategory;
@@ -359,7 +360,10 @@ export function ExchangeExplorer({
                 {t('explorer.subtitle')}
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <AcademyContextualLink conceptId="cex" onNavigate={onNavigate} />
+              <AcademyContextualLink conceptId="liquidity" onNavigate={onNavigate} />
+              <AcademyContextualLink conceptId="exchange-vs-cmc" onNavigate={onNavigate} />
               <button
                 type="button"
                 onClick={() => onNavigate({ page: 'compare' })}

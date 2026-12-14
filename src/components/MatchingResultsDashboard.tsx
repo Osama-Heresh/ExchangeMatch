@@ -38,6 +38,7 @@ import { AiBadgeNotice } from './AiBadgeNotice';
 import { StrategyReportModal } from './StrategyReportModal';
 import { VenueMonogram } from './VenueMonogram';
 import { VerificationIndicator } from './VerificationIndicator';
+import { AcademyContextualLink } from './AcademyContextualLink';
 
 interface MatchingResultsDashboardProps {
   summary: AssessmentMatchingSummary;
@@ -251,13 +252,20 @@ export function MatchingResultsDashboard({
         {/* Important Interpretation & Non-Acceptance Notice */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start gap-3.5">
           <Info className="w-5 h-5 text-navy-900 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="text-xs sm:text-sm text-slate-700 space-y-1">
+          <div className="text-xs sm:text-sm text-slate-700 space-y-2">
             <p className="font-semibold text-navy-900">
               {t('assessment.scoreDisclaimerTitle')}
             </p>
             <p className="text-slate-600 leading-relaxed">
               {t('assessment.scoreDisclaimerBody')}
             </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <AcademyContextualLink conceptId="suitability-score" onNavigate={onNavigate} variant="subtle" />
+              <span className="text-slate-300">·</span>
+              <AcademyContextualLink conceptId="listing" onNavigate={onNavigate} variant="subtle" />
+              <span className="text-slate-300">·</span>
+              <AcademyContextualLink conceptId="liquidity" onNavigate={onNavigate} variant="subtle" />
+            </div>
           </div>
         </div>
 

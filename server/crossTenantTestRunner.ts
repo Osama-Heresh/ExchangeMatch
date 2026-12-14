@@ -4,6 +4,7 @@ import { calculateSubscriptionBillingQuote, DEFAULT_TAX_CONFIG } from '../src/en
 import { DEFAULT_SUBSCRIPTION_PLANS } from '../src/engine/subscriptionPlans.ts';
 import { validatePlatformConfiguration, listIncidents, listBackgroundJobs } from './enterpriseSecurityService.ts';
 import { runI18nTestSuite } from './i18nTestRunner.ts';
+import { runAcademyTestSuite } from './academyTestRunner.ts';
 
 export interface TestResultItem {
   suiteName: string;
@@ -142,6 +143,18 @@ export async function runEnterpriseTestSuite(): Promise<{
   for (const item of i18nSummary.results) {
     results.push({
       suiteName: 'Bilingual i18n (EN/AR)',
+      testName: item.name,
+      passed: item.passed,
+      message: item.message,
+      classification: 'Automated & Verified',
+    });
+  }
+
+  // Phase 3.6 ExchangeMatch Academy Verification Suite
+  const academySummary = await runAcademyTestSuite();
+  for (const item of academySummary.results) {
+    results.push({
+      suiteName: 'ExchangeMatch Academy',
       testName: item.name,
       passed: item.passed,
       message: item.message,

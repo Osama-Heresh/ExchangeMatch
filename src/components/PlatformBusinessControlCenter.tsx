@@ -36,7 +36,8 @@ type ControlCenterTab =
   | 'incidents'
   | 'jobs'
   | 'test-suite'
-  | 'checklist';
+  | 'checklist'
+  | 'academy';
 
 type DateRangeOption = 'today' | '7d' | '30d' | '90d' | 'year' | 'custom';
 
@@ -55,6 +56,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
   const [jobs, setJobs] = useState<any[]>([]);
   const [testSuiteResults, setTestSuiteResults] = useState<any | null>(null);
   const [configStatus, setConfigStatus] = useState<any | null>(null);
+  const [academyAnalytics, setAcademyAnalytics] = useState<any | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const loadControlCenter = useCallback(async (range: DateRangeOption) => {
@@ -62,16 +64,18 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [ccRes, incRes, jobRes, cfgRes] = await Promise.all([
+      const [ccRes, incRes, jobRes, cfgRes, acaRes] = await Promise.all([
         saasApiClient.getBusinessControlCenter(range),
         saasApiClient.getEnterpriseIncidents().catch(() => ({ incidents: [] })),
         saasApiClient.getEnterpriseJobs().catch(() => ({ jobs: [] })),
         saasApiClient.getEnterpriseConfig().catch(() => null),
+        saasApiClient.getPlatformAcademyAnalytics().catch(() => null),
       ]);
       setData(ccRes);
       setIncidents(incRes.incidents);
       setJobs(jobRes.jobs);
       setConfigStatus(cfgRes);
+      setAcademyAnalytics(acaRes);
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Failed to load Business Control Center intelligence.'
@@ -216,6 +220,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                 ['jobs', t('controlCenter.tabJobs')],
                 ['test-suite', t('controlCenter.tabTestSuite')],
                 ['checklist', t('controlCenter.tabChecklist')],
+                ['academy', t('controlCenter.tabAcademyAnalytics')],
                 ['infrastructure', t('controlCenter.tabHealth')],
               ] as const
             ).map(([id, label]) => (
@@ -893,6 +898,86 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                     </tbody>
                   </table>
                 </div>
+              </section>
+            )}
+
+            {/* ================= TAB 15: ACADEMY ANALYTICS ================= */}
+            {tab === 'academy' && (
+              <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-navy-900">
+                    {t('academy.analyticsHeading')}
+                  </h2>
+                </div>
+
+                {academyAnalytics ? (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p className="text-xs text-slate-500">{t('academy.analyticsTotalVisits')}</p>
+                        <p className="font-display text-2xl font-bold text-navy-900 mt-1">
+                          {formatNumber(academyAnalytics.totalAcademyVisits ?? 0)}
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p className="text-xs text-slate-500">{t('academy.analyticsUniqueSessions')}</p>
+                        <p className="font-display text-2xl font-bold text-navy-900 mt-1">
+                          {formatNumber(academyAnalytics.uniqueSessionsCount ?? 0)}
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p className="text-xs text-slate-500">{t('academy.analyticsLessonCompletions')}</p>
+                        <p className="font-display text-2xl font-bold text-emerald-700 mt-1">
+                          {formatNumber(academyAnalytics.totalLessonCompletions ?? 0)}
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p className="text-xs text-slate-500">{t('academy.analyticsQuizAvg')}</p>
+                        <p className="font-display text-2xl font-bold text-navy-900 mt-1">
+                          {formatNumber(academyAnalytics.averageQuizScorePercent ?? 0)}%
+                        </p>
+                      </div>
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p className="text-xs text-slate-500">{t('academy.analyticsAssistantQueries')}</p>
+                        <p className="font-display text-2xl font-bold text-navy-900 mt-1">
+                          {formatNumber(academyAnalytics.assistantQueriesCount ?? 0)}
+                        </p>
+                      </div>
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                        <p className="text-xs text-emerald-900">
+                          {t('academy.analyticsConversionsExplorer')} / {t('academy.analyticsConversionsFind')}
+                        </p>
+                        <p className="font-display text-xl font-bold text-emerald-800 mt-1">
+                          {formatNumber(academyAnalytics.conversionsToExplorer ?? 0)} /{' '}
+                          {formatNumber(academyAnalytics.conversionsToFindExchange ?? 0)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-start text-xs border-collapse tabular-nums">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-slate-500">
+                            <th className="py-2.5 pe-4">Pathway ID</th>
+                            <th className="py-2.5 pe-4">Starts</th>
+                            <th className="py-2.5">Lesson Completions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {(academyAnalytics.topPathways ?? []).map((p: any) => (
+                            <tr key={p.pathId}>
+                              <td className="py-2.5 pe-4 font-mono text-navy-900">{p.pathId}</td>
+                              <td className="py-2.5 pe-4">{formatNumber(p.starts)}</td>
+                              <td className="py-2.5 text-emerald-700 font-semibold">{formatNumber(p.completions)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500">{t('academy.analyticsHeading')} — 0 events recorded yet.</p>
+                )}
               </section>
             )}
           </>

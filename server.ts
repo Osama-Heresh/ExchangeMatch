@@ -15,6 +15,7 @@ import {
   ServerAiHttpError,
   checkRateLimit,
   getAiUsageSnapshot,
+  runAcademyAssistantQuery,
   runAnalyzeDocument,
   runAssistantQuery,
   runDetectConflicts,
@@ -23,6 +24,16 @@ import {
   runPreparationPlan,
   runStrategyReport,
 } from './server/geminiServerService.ts';
+import {
+  getAcademyAnalyticsSummary,
+  recordAcademyAnalyticsEvent,
+  sanitizeAnalyticsPayload,
+} from './server/academyAnalyticsService.ts';
+import {
+  ACADEMY_LESSONS,
+  ACADEMY_PATHWAYS,
+  buildAcademyAssistantKnowledgeContext,
+} from './src/data/academyContent.ts';
 import {
   MAX_DOCUMENT_UPLOAD_BYTES,
   WorkspaceHttpError,
@@ -1446,6 +1457,82 @@ export async function createServerApp(options?: {
       });
       await recordOrgAiMeteredUsage(meteredOrgId, 'strategy-report', result.meta.totalTokens ?? 0);
       res.json(result);
+    })
+  );
+
+  // ---------------------------------------------------------------------------
+  // Phase 3.6 ExchangeMatch™ Academy: Public Curriculum, AI Tutor & Analytics
+  // ---------------------------------------------------------------------------
+  app.get('/api/academy/content/summary', (_req, res) => {
+    res.json({
+      pathwayCount: ACADEMY_PATHWAYS.length,
+      lessonCount: ACADEMY_LESSONS.length,
+      pathways: ACADEMY_PATHWAYS.map((p) => ({
+        id: p.id,
+        number: p.number,
+        title: p.title,
+        difficulty: p.difficulty,
+      })),
+      governance: {
+        editorialOwner: ACADEMY_LESSONS[0]?.editorialOwner ?? 'ExchangeMatch Curriculum Editorial Board',
+        lastReviewedAt: ACADEMY_LESSONS[0]?.lastReviewedAt ?? '2026-12-14',
+      },
+    });
+  });
+
+  app.post(
+    '/api/academy/analytics/event',
+    asyncRoute(async (req, res) => {
+      const sanitized = sanitizeAnalyticsPayload(req.body);
+      if (!sanitized) {
+        throw new WorkspaceHttpError('Invalid Academy analytics payload.', 400, 'INVALID_ANALYTICS_EVENT');
+      }
+      const result = await recordAcademyAnalyticsEvent(sanitized);
+      res.status(201).json(result);
+    })
+  );
+
+  app.post(
+    '/api/academy/assistant',
+    optionalAuth(),
+    asyncRoute(async (req, res) => {
+      checkRateLimit(getRateLimitKey(req));
+      const { question, difficulty, language, currentPathId, currentLessonId } = req.body ?? {};
+      if (typeof question !== 'string' || !question.trim()) {
+        throw new ServerAiHttpError('Educational question is required.', 400, 'INVALID_INPUT');
+      }
+      const lang = language === 'ar' ? 'ar' : 'en';
+      const result = await runAcademyAssistantQuery({
+        question,
+        difficulty: difficulty === 'experienced' ? 'experienced' : 'beginner',
+        language: lang,
+        currentPathId: typeof currentPathId === 'string' ? currentPathId : undefined,
+        currentLessonId: typeof currentLessonId === 'string' ? currentLessonId : undefined,
+        academyKnowledgeContext: buildAcademyAssistantKnowledgeContext(),
+      });
+      await recordAcademyAnalyticsEvent({
+        eventType: 'assistant_query',
+        pathId: typeof currentPathId === 'string' ? (currentPathId as any) : undefined,
+        lessonId: typeof currentLessonId === 'string' ? currentLessonId : undefined,
+        language: lang,
+        sessionHash: req.caller?.uid ? `usr_${req.caller.uid.slice(0, 12)}` : 'public_visitor',
+      });
+      res.json(result);
+    })
+  );
+
+  app.get(
+    '/api/platform-admin/academy-analytics',
+    requireAuth(),
+    requirePlatformRole([
+      'Platform Owner',
+      'Platform Administrator',
+      'Data Analyst',
+      'Support Agent',
+    ]),
+    asyncRoute(async (_req, res) => {
+      const summary = await getAcademyAnalyticsSummary();
+      res.json(summary);
     })
   );
 

@@ -786,4 +786,33 @@ export const saasApiClient = {
       requireAuth: true,
     });
   },
+
+  async trackAcademyEvent(payload: {
+    eventType:
+      | 'academy_visit'
+      | 'pathway_start'
+      | 'lesson_complete'
+      | 'quiz_complete'
+      | 'assistant_query'
+      | 'convert_to_explorer'
+      | 'convert_to_find_exchange';
+    pathId?: string;
+    lessonId?: string;
+    journeyId?: 'beginner' | 'founder';
+    quizScorePercent?: number;
+    language: 'en' | 'ar';
+    sessionHash: string;
+  }): Promise<{ recorded: boolean; id: string }> {
+    return requestJson('/api/academy/analytics/event', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getPlatformAcademyAnalytics(): Promise<any> {
+    return requestJson('/api/platform-admin/academy-analytics', {
+      method: 'GET',
+      requireAuth: true,
+    });
+  },
 };

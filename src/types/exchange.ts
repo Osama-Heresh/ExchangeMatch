@@ -79,6 +79,12 @@ export type AppView =
   | { page: 'checkout'; planId?: string; interval?: 'monthly' | 'annual'; sessionId?: string }
   | { page: 'account' }
   | { page: 'auth'; mode?: 'login' | 'register' | 'reset'; inviteToken?: string }
+  | {
+      page: 'academy';
+      pathId?: string;
+      lessonId?: string;
+      tab?: 'curriculum' | 'journeys' | 'tools' | 'glossary' | 'assistant';
+    }
   | { page: 'terms' }
   | { page: 'privacy' };
 

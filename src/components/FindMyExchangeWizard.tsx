@@ -30,6 +30,8 @@ import {
 } from '../types/assessment';
 
 import { useI18n } from '../engine/i18n/i18nContext';
+import { academyStorage } from '../services/academyStorage';
+import type { AppView } from '../types/exchange';
 
 interface FindMyExchangeWizardProps {
   assessment: ProjectAssessment;
@@ -40,6 +42,7 @@ interface FindMyExchangeWizardProps {
   onLoadSample: () => void;
   onResetWizard: () => void;
   onCompleteAssessment: () => void;
+  onNavigate?: (view: AppView) => void;
 }
 
 function isValidOptionalUrl(value: string): boolean {
@@ -62,10 +65,20 @@ export function FindMyExchangeWizard({
   onLoadSample,
   onResetWizard,
   onCompleteAssessment,
+  onNavigate,
 }: FindMyExchangeWizardProps) {
   const { t, isRTL } = useI18n();
   const [validationError, setValidationError] = useState<string | null>(null);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [showAcademyIntro, setShowAcademyIntro] = useState<boolean>(
+    () => !academyStorage.loadProgress().dismissedWizardBanner
+  );
+
+  const handleDismissAcademyIntro = () => {
+    setShowAcademyIntro(false);
+    const cur = academyStorage.loadProgress();
+    academyStorage.saveProgress({ ...cur, dismissedWizardBanner: true });
+  };
 
   const steps = useMemo(
     () => [
@@ -350,7 +363,36 @@ export function FindMyExchangeWizard({
       </div>
 
       {/* Main Step Card */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+        {showAcademyIntro && onNavigate && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-emerald-950">
+                {t('academy.wizardBannerTitle')}
+              </p>
+              <p className="text-xs text-emerald-900">
+                {t('academy.wizardBannerDesc')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate({ page: 'academy', tab: 'journeys' })}
+                className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg whitespace-nowrap cursor-pointer"
+              >
+                {t('academy.wizardBannerAction')}
+              </button>
+              <button
+                type="button"
+                onClick={handleDismissAcademyIntro}
+                className="px-3 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 rounded-lg whitespace-nowrap cursor-pointer"
+              >
+                {t('common.dismiss')}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6">
           {validationError && (
             <div

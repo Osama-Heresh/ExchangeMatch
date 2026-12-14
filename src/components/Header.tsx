@@ -37,7 +37,7 @@ export function Header({ currentView, compareCount, onNavigate }: HeaderProps) {
         </button>
 
         {/* Zone 2: Primary Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-4 text-sm font-medium" aria-label="Primary navigation">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-4 text-xs xl:text-sm font-medium" aria-label="Primary navigation">
           <button
             type="button"
             onClick={() => handleNav({ page: 'home' })}
@@ -125,6 +125,17 @@ export function Header({ currentView, compareCount, onNavigate }: HeaderProps) {
             }`}
           >
             {t('nav.plans')}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav({ page: 'academy' })}
+            className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              currentView.page === 'academy'
+                ? 'border-emerald-600 text-navy-900 font-semibold'
+                : 'border-transparent text-slate-600 hover:text-navy-900'
+            }`}
+          >
+            {t('nav.academy')}
           </button>
           {firebaseUser && (
             <button
@@ -311,6 +322,17 @@ export function Header({ currentView, compareCount, onNavigate }: HeaderProps) {
             }`}
           >
             {t('nav.plans')}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav({ page: 'academy' })}
+            className={`w-full text-start px-3 py-3 rounded-lg text-sm font-medium min-h-[44px] cursor-pointer ${
+              currentView.page === 'academy'
+                ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                : 'text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {t('academy.brandFull')}
           </button>
           <button
             type="button"

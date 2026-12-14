@@ -11,6 +11,7 @@ import type {
   GroundingContextBundle,
   StrategyApproach,
 } from '../../types/ai.ts';
+import type { AcademyAssistantResponse } from '../../types/academy.ts';
 
 export class AiServiceError extends Error {
   status: number;
@@ -207,6 +208,16 @@ export const aiClient = {
     projectId?: string;
   }): Promise<AiStrategyReport> {
     return postAiJson<AiStrategyReport>('/api/ai/strategy-report', params);
+  },
+
+  async askAcademyAssistant(params: {
+    question: string;
+    difficulty: 'beginner' | 'experienced';
+    language?: 'en' | 'ar';
+    currentPathId?: string;
+    currentLessonId?: string;
+  }): Promise<AcademyAssistantResponse> {
+    return postAiJson<AcademyAssistantResponse>('/api/academy/assistant', params);
   },
 
   clearClientCache(): void {
