@@ -1,0 +1,108 @@
+import type { GlossaryTerm } from './types';
+
+export const TECHNICAL_GLOSSARY: Record<string, GlossaryTerm> = {
+  cex: {
+    en: 'Centralized Exchange',
+    ar: 'منصة تداول مركزية',
+    abbreviation: 'CEX',
+    definitionEn: 'An exchange platform managed by a central entity with internal order books and custodial deposit accounts.',
+    definitionAr: 'منصة تداول تديرها جهة مركزية تمتلك سجلات أوامر داخلية وحسابات إيداع وصائية.',
+  },
+  dex: {
+    en: 'Decentralized Exchange',
+    ar: 'منصة تداول لا مركزية',
+    abbreviation: 'DEX',
+    definitionEn: 'A peer-to-peer cryptocurrency marketplace executing trades directly on-chain via smart contracts without intermediaries.',
+    definitionAr: 'سوق عملات مشفرة مباشر بين الأقران ينفذ الصفقات مباشرة على البلوكتشين عبر العقود الذكية دون وسطاء.',
+  },
+  nftMarketplace: {
+    en: 'NFT Marketplace',
+    ar: 'سوق الرموز غير القابلة للاستبدال',
+    abbreviation: 'NFT',
+    definitionEn: 'A specialized platform for minting, listing, auctioning, and trading unique non-fungible digital assets.',
+    definitionAr: 'منصة متخصصة لسك وإدراج ومزاد وتداول الأصول الرقمية الفريدة غير القابلة للاستبدال.',
+  },
+  listingFee: {
+    en: 'Listing Fee',
+    ar: 'رسوم الإدراج',
+    definitionEn: 'Direct integration or application fee charged by a trading venue to assess and deploy a token on its order book.',
+    definitionAr: 'رسوم التكامل أو التقديم المباشرة التي تفرضها منصة التداول لتقييم ونشر الرمز في سجل أوامرها.',
+  },
+  liquidity: {
+    en: 'Liquidity',
+    ar: 'السيولة السوقية',
+    definitionEn: 'The ease and depth with which a digital asset can be bought or sold without causing a significant price impact.',
+    definitionAr: 'سهولة وعمق شراء أو بيع الأصل الرقمي دون التسبب في تأثير سعري كبير.',
+  },
+  marketMaking: {
+    en: 'Market Making',
+    ar: 'صناعة السوق',
+    abbreviation: 'MM',
+    definitionEn: 'Providing continuous bid and ask orders to establish tight spreads and maintain healthy market depth for a trading pair.',
+    definitionAr: 'تقديم عروض شراء وطلب مستمرة لتثبيت فروق أسعار ضيقة والحفاظ على عمق سوقي صحي لزوج التداول.',
+  },
+  tokenomics: {
+    en: 'Tokenomics',
+    ar: 'اقتصاديات الرمز المميز',
+    definitionEn: 'The economic model, emission schedule, supply caps, utility, and distribution structure of a crypto asset.',
+    definitionAr: 'النموذج الاقتصادي، وجدول الإصدار، وحدود العرض، وفائدة واستخدام وهيكل توزيع الأصل المشفر.',
+  },
+  smartContractAudit: {
+    en: 'Smart Contract Audit',
+    ar: 'تدقيق العقود الذكية',
+    definitionEn: 'An independent security assessment of smart contract source code to identify vulnerabilities prior to venue listing.',
+    definitionAr: 'تقييم أمني مستقل للشيفرة المصدرية للعقد الذكي لتحديد الثغرات ونقاط الضعف قبل الإدراج.',
+  },
+  dueDiligence: {
+    en: 'Due Diligence',
+    ar: 'العناية الواجبة والتدقيق الشامل',
+    abbreviation: 'DD',
+    definitionEn: 'Comprehensive regulatory, legal, background, and operational review required by exchange compliance teams.',
+    definitionAr: 'مراجعة تنظيمية وقانونية وتشغيلية شاملة تطلبها فرق الامتثال في منصات التداول.',
+  },
+  tradingPair: {
+    en: 'Trading Pair',
+    ar: 'زوج التداول',
+    definitionEn: 'Assets that can be exchanged against each other on an order book (e.g., TOKEN/USDT, TOKEN/BTC).',
+    definitionAr: 'الأصول التي يمكن تبادلها مقابل بعضها في سجل الأوامر (مثل TOKEN/USDT أو TOKEN/BTC).',
+  },
+  fdv: {
+    en: 'Fully Diluted Valuation',
+    ar: 'القيمة السوقية المخففة بالكامل',
+    abbreviation: 'FDV',
+    definitionEn: 'The theoretical market capitalization of a crypto project assuming its total maximum token supply is in circulation.',
+    definitionAr: 'القيمة السوقية النظرية لمشروع التشفير بافتراض أن إجمالي الحد الأقصى لمعروض الرموز قيد التداول.',
+  },
+  marketCap: {
+    en: 'Market Capitalization',
+    ar: 'القيمة السوقية المتداولة',
+    abbreviation: 'MCap',
+    definitionEn: 'Total value of a cryptocurrency calculated by multiplying current price by circulating supply.',
+    definitionAr: 'القيمة الإجمالية للعملة المشفرة محسوبة بضرب السعر الحالي في المعروض المتداول.',
+  },
+  suitabilityScore: {
+    en: 'Suitability Score',
+    ar: 'درجة الملاءمة التوافقية',
+    definitionEn: 'Deterministic 0–100 ranking reflecting venue fit based on technical, commercial, and stage criteria.',
+    definitionAr: 'تصنيف حتمي من 0 إلى 100 يعكس مدى ملاءمة المنصة استناداً إلى المعايير الفنية والتجارية ومرحلة المشروع.',
+  },
+  dataConfidence: {
+    en: 'Data Confidence',
+    ar: 'مستوى الثقة في البيانات',
+    definitionEn: 'Metric evaluating source authority, freshness, and absence of conflicting claims for exchange attributes.',
+    definitionAr: 'مقياس يقيّم موثوقية المصدر وحداثته وخلو خصائص المنصة من الادعاءات المتضاربة.',
+  },
+  verificationStatus: {
+    en: 'Verification Status',
+    ar: 'حالة التحقق والتوثيق',
+    definitionEn: 'Field-level provenance classification (Verified Official, Verified Independent, Publicly Reported, Undisclosed, Unverified).',
+    definitionAr: 'تصنيف مصدر البيانات على مستوى الحقل (موثق رسمياً، موثق مستقلاً، معلن للعامة، غير مفصح عنه، غير موثق).',
+  },
+  proofOfReserves: {
+    en: 'Proof of Reserves',
+    ar: 'إثبات الاحتياطيات المشفرة',
+    abbreviation: 'PoR',
+    definitionEn: 'Independent cryptographic audit verifying that an exchange holds sufficient assets to back customer balances 1:1.',
+    definitionAr: 'تدقيق تشفيري مستقل يثبت أن المنصة تحتفظ بأصول كافية لتغطية أرصدة العملاء بنسبة 1:1.',
+  },
+};

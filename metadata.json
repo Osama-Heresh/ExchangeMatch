@@ -1,0 +1,6 @@
+{
+  "name": "ExchangeMatch™",
+  "description": "Institutional discovery, profiling, and side-by-side comparison platform for centralized exchanges (CEX), decentralized exchanges (DEX), and NFT marketplaces.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

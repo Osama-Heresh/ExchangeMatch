@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Helper Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isPlatformStaff() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/platformRoles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/platformRoles/$(request.auth.uid)).data.active == true;
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn()
+        && isValidId(orgId)
+        && exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function orgRole(orgId) {
+      return get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.role;
+    }
+
+    function isOrgOwner(orgId) {
+      return isOrgMember(orgId) && orgRole(orgId) == 'Owner';
+    }
+
+    function isOrgAdminOrOwner(orgId) {
+      return isOrgMember(orgId) && (orgRole(orgId) == 'Owner' || orgRole(orgId) == 'Admin');
+    }
+
+    function isOrgEditor(orgId) {
+      return isOrgMember(orgId) && (
+        orgRole(orgId) == 'Owner' ||
+        orgRole(orgId) == 'Admin' ||
+        orgRole(orgId) == 'Analyst' ||
+        orgRole(orgId) == 'Member'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Schema Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'accountType', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.email is string && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.accountType in ['individual', 'organization']
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidOrganization(data, orgId) {
+      return data.keys().hasAll(['orgId', 'name', 'type', 'ownerUid', 'status', 'createdAt', 'updatedAt'])
+        && data.orgId == orgId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 90
+        && data.type in ['Personal Workspace', 'Team Organization']
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && data.status in ['active', 'archived']
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidProject(data, orgId, projectId) {
+      return data.keys().hasAll(['projectId', 'orgId', 'name', 'status', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.projectId == projectId
+        && data.orgId == orgId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.status in ['active', 'archived']
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && data.createdAt is string && data.createdAt.size() <= 40
+        && data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidComment(data, orgId, projectId, commentId) {
+      return data.keys().hasAll(['commentId', 'orgId', 'projectId', 'authorUid', 'body', 'createdAt'])
+        && data.commentId == commentId
+        && data.orgId == orgId
+        && data.projectId == projectId
+        && data.authorUid == request.auth.uid
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    // -------------------------------------------------------------------------
+    // User Profiles & PII Isolation
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(uid) && request.auth.uid == uid
+        && isValidUserProfile(incoming(), uid);
+      allow update: if isSignedIn() && isValidId(uid) && request.auth.uid == uid
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isSignedIn() && request.auth.uid == uid;
+        allow list, write: if false;
+      }
+    }
+
+    match /userOrgs/{uid}/memberships/{orgId} {
+      allow get: if isSignedIn() && isValidId(uid) && isValidId(orgId) && request.auth.uid == uid;
+      allow list: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Platform Administration & Verification Governance (Server-Enforced)
+    // -------------------------------------------------------------------------
+    match /platformRoles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      // Platform roles are assigned strictly via backend Admin SDK
+      allow write: if false;
+    }
+
+    match /platform/auditLogs/entries/{logId} {
+      allow get, list: if isPlatformStaff();
+      // Audit logs are strictly append-only from Admin SDK server routes
+      allow write: if false;
+    }
+
+    match /platform/verificationState/{subcollection}/{docId} {
+      allow read: if true;
+      // Official verification records can only be committed by verified server endpoints
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Multi-Tenant Organizations, Members, Invitations, Projects, Documents
+    // -------------------------------------------------------------------------
+    match /organizations/{orgId} {
+      allow get: if isOrgMember(orgId);
+      allow list: if false;
+      allow create: if isEmailVerified() && isValidId(orgId)
+        && incoming().ownerUid == request.auth.uid
+        && isValidOrganization(incoming(), orgId);
+      allow update: if isEmailVerified() && isValidId(orgId)
+        && isOrgAdminOrOwner(orgId)
+        && isValidOrganization(incoming(), orgId)
+        && incoming().orgId == existing().orgId
+        && incoming().createdAt == existing().createdAt
+        && (incoming().ownerUid == existing().ownerUid || isOrgOwner(orgId));
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get, list: if isOrgMember(orgId);
+        // Membership mutations and role escalations must flow through server-side Admin SDK validation
+        allow write: if false;
+      }
+
+      match /invitations/{invitationId} {
+        // Only Admins/Owners can view org invitations; tokenHash validation happens exclusively server-side
+        allow get, list: if isOrgAdminOrOwner(orgId);
+        allow write: if false;
+      }
+
+      match /projects/{projectId} {
+        allow get, list: if isOrgMember(orgId);
+        allow create: if isEmailVerified() && isValidId(orgId) && isValidId(projectId)
+          && isOrgEditor(orgId)
+          && incoming().ownerUid == request.auth.uid
+          && isValidProject(incoming(), orgId, projectId);
+        allow update: if isEmailVerified() && isValidId(orgId) && isValidId(projectId)
+          && isOrgEditor(orgId)
+          && isValidProject(incoming(), orgId, projectId)
+          && incoming().projectId == existing().projectId
+          && incoming().orgId == existing().orgId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isEmailVerified() && isValidId(orgId) && isValidId(projectId)
+          && (isOrgAdminOrOwner(orgId) || orgRole(orgId) == 'Analyst');
+
+        match /comments/{commentId} {
+          allow get, list: if isOrgMember(orgId);
+          allow create: if isEmailVerified() && isValidId(commentId)
+            && isOrgEditor(orgId)
+            && isValidComment(incoming(), orgId, projectId, commentId);
+          allow update: if isEmailVerified() && isValidId(commentId)
+            && existing().authorUid == request.auth.uid
+            && isValidComment(incoming(), orgId, projectId, commentId)
+            && incoming().createdAt == existing().createdAt;
+          allow delete: if isEmailVerified() && (
+            existing().authorUid == request.auth.uid || isOrgAdminOrOwner(orgId)
+          );
+        }
+
+        match /activity/{activityId} {
+          allow get, list: if isOrgMember(orgId);
+          allow write: if false;
+        }
+
+        match /documents/{docId} {
+          allow get, list: if isOrgMember(orgId);
+          // Document metadata is created and validated strictly by backend upload mediation
+          allow write: if false;
+        }
+      }
+      match /billing/{docId} {
+        allow get: if isOrgMember(orgId);
+        // Subscriptions, trials, and overrides must flow exclusively through backend Admin SDK & payment adapter
+        allow write: if false;
+      }
+
+      match /usage/{periodKey} {
+        allow get, list: if isOrgMember(orgId);
+        // Usage metering counters are strictly server-updated
+        allow write: if false;
+      }
+
+      match /billingEvents/{eventId} {
+        allow get, list: if isOrgAdminOrOwner(orgId);
+        allow write: if false;
+      }
+
+      match /checkoutSessions/{sessionId} {
+        allow get, list: if isOrgMember(orgId);
+        allow write: if false;
+      }
+
+      match /invoices/{invoiceId} {
+        allow get, list: if isOrgMember(orgId);
+        // Invoices are immutable financial records created and updated strictly by backend billing services
+        allow write: if false;
+      }
+
+      match /transactions/{transactionId} {
+        allow get, list: if isOrgMember(orgId);
+        allow write: if false;
+      }
+
+      match /refunds/{refundId} {
+        allow get, list: if isOrgMember(orgId);
+        allow write: if false;
+      }
+    }
+
+    match /platform/billingConfig/plans/{planId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /platform/billingConfig/settings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /platform/billingConfig/webhooks/{webhookId} {
+      allow get, list: if isPlatformStaff();
+      allow write: if false;
+    }
+
+    match /platform/billingConfig/processedWebhooks/{eventKey} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // AI Usage Attribution Logs (Backend-Only Writes)
+    // -------------------------------------------------------------------------
+    match /aiUsageLogs/{usageId} {
+      allow get, list: if isSignedIn() && (
+        resource.data.uid == request.auth.uid ||
+        (resource.data.orgId is string && isOrgMember(resource.data.orgId))
+      );
+      allow write: if false;
+    }
+  }
+}

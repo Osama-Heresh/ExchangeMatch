@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated ExchangeMatch SaaS user profile and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "emailVerified": { "type": "boolean" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "companyOrProjectName": { "type": "string", "maxLength": 120 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "countryOrRegion": { "type": "string", "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["individual", "organization"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "onboardingSkipped": { "type": "boolean" },
+        "defaultOrgId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "email", "displayName", "accountType", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Multi-tenant organization or personal workspace.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 90 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "type": { "type": "string", "enum": ["Personal Workspace", "Team Organization"] },
+        "ownerUid": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "industryFocus": { "type": "string", "maxLength": 100 },
+        "primaryRegion": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orgId", "name", "type", "ownerUid", "status", "createdAt", "updatedAt"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "Organization membership and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "orgId": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "enum": ["Owner", "Admin", "Analyst", "Member", "Viewer"] },
+        "status": { "type": "string", "enum": ["active", "removed"] },
+        "joinedAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "orgId", "email", "role", "status", "joinedAt", "updatedAt"]
+    },
+    "OrganizationInvitation": {
+      "title": "OrganizationInvitation",
+      "description": "SHA-256 token-hashed workspace invitation.",
+      "type": "object",
+      "properties": {
+        "invitationId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "orgName": { "type": "string", "maxLength": 90 },
+        "invitedEmail": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Admin", "Analyst", "Member", "Viewer"] },
+        "tokenHash": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "canceled", "expired"] },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["invitationId", "orgId", "invitedEmail", "role", "tokenHash", "status", "expiresAt", "createdAt"]
+    },
+    "WorkspaceProject": {
+      "title": "WorkspaceProject",
+      "description": "Tenant-scoped crypto asset listing project holding assessment, cost, timeline, and AI artifacts.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tokenSymbol": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["projectId", "orgId", "name", "status", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "ProjectComment": {
+      "title": "ProjectComment",
+      "description": "Collaborator note attached to a workspace project.",
+      "type": "object",
+      "properties": {
+        "commentId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["commentId", "orgId", "projectId", "authorUid", "body", "createdAt"]
+    },
+    "WorkspaceDocumentRecord": {
+      "title": "WorkspaceDocumentRecord",
+      "description": "Metadata for a private Firebase Storage project document.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "safeStoragePath": { "type": "string", "maxLength": 512 },
+        "mimeType": { "type": "string", "maxLength": 128 },
+        "sizeBytes": { "type": "integer" },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["uploaded", "archived"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["docId", "orgId", "projectId", "fileName", "safeStoragePath", "mimeType", "sizeBytes", "uploadedByUid", "status", "createdAt"]
+    },
+    "PlatformRoleAssignment": {
+      "title": "PlatformRoleAssignment",
+      "description": "Server-managed platform administration role assignment.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["Platform Owner", "Platform Administrator", "Verification Reviewer", "Data Analyst", "Support Agent"] },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["role", "active", "updatedAt"]
+    },
+    "PlatformAuditLog": {
+      "title": "PlatformAuditLog",
+      "description": "Immutable platform administration and verification audit trail.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorPlatformRole": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetId": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["logId", "actorUid", "actorPlatformRole", "action", "targetId", "createdAt"]
+    },
+    "AiUsageRecord": {
+      "title": "AiUsageRecord",
+      "description": "Server-attributed Gemini usage telemetry per user and organization.",
+      "type": "object",
+      "properties": {
+        "usageId": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "taskKind": { "type": "string", "maxLength": 60 },
+        "model": { "type": "string", "maxLength": 80 },
+        "totalTokens": { "type": "integer" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["usageId", "taskKind", "model", "totalTokens", "createdAt"]
+    },
+    "OrganizationSubscription": {
+      "title": "OrganizationSubscription",
+      "description": "Tenant organization subscription plan, trial state, and provider references.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "enum": ["free", "starter", "professional", "business"] },
+        "billingInterval": { "type": "string", "enum": ["monthly", "annual"] },
+        "status": { "type": "string", "enum": ["active", "trialing", "past_due", "canceled", "suspended"] },
+        "currentPeriodStart": { "type": "string", "maxLength": 40 },
+        "currentPeriodEnd": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orgId", "planId", "billingInterval", "status", "currentPeriodStart", "currentPeriodEnd", "updatedAt"]
+    },
+    "OrganizationUsagePeriod": {
+      "title": "OrganizationUsagePeriod",
+      "description": "Monthly metered consumption counters for an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "periodKey": { "type": "string", "maxLength": 16 },
+        "aiRequestsUsed": { "type": "integer" },
+        "aiTokensUsed": { "type": "integer" },
+        "exportsUsed": { "type": "integer" },
+        "storageUsedBytes": { "type": "integer" },
+        "activeProjectsCount": { "type": "integer" },
+        "seatsUsedCount": { "type": "integer" },
+        "lastUpdatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orgId", "periodKey", "aiRequestsUsed", "exportsUsed", "storageUsedBytes", "lastUpdatedAt"]
+    },
+    "CheckoutSession": {
+      "title": "CheckoutSession",
+      "description": "Provider-independent subscription checkout order state without stored card credentials.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "providerId": { "type": "string", "maxLength": 40 },
+        "planId": { "type": "string", "enum": ["free", "starter", "professional", "business"] },
+        "status": { "type": "string", "enum": ["order_created", "payment_pending", "payment_confirmed", "payment_failed", "payment_canceled", "expired"] },
+        "totalUsd": { "type": "number" },
+        "isSimulated": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["sessionId", "orgId", "providerId", "planId", "status", "totalUsd", "isSimulated", "createdAt"]
+    },
+    "InvoiceRecord": {
+      "title": "InvoiceRecord",
+      "description": "Historical billing invoice record preserving line items, tax, and refund totals.",
+      "type": "object",
+      "properties": {
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "totalUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "issued", "pending", "paid", "overdue", "canceled", "partially_refunded", "refunded"] },
+        "isSimulated": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["invoiceId", "invoiceNumber", "orgId", "planId", "currency", "totalUsd", "status", "createdAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Provider-referenced payment ledger record with explicit simulation labeling.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "providerId": { "type": "string", "maxLength": 40 },
+        "amountUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "succeeded", "failed", "canceled", "partially_refunded", "refunded", "disputed"] },
+        "isSimulated": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["transactionId", "orgId", "providerId", "amountUsd", "status", "createdAt"]
+    },
+    "RefundRecord": {
+      "title": "RefundRecord",
+      "description": "Full or partial refund record linked to an invoice and transaction.",
+      "type": "object",
+      "properties": {
+        "refundId": { "type": "string", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "transactionId": { "type": "string", "maxLength": 128 },
+        "amountUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["requested", "completed", "failed"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["refundId", "orgId", "invoiceId", "transactionId", "amountUsd", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document owned by uid."
+    },
+    "/userOrgs/{uid}/memberships/{orgId}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Lookup index of active organization memberships per user."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Tenant organization workspace root document."
+    },
+    "/organizations/{orgId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Active members and roles within an organization."
+    },
+    "/organizations/{orgId}/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/OrganizationInvitation" },
+      "description": "Pending and historical workspace invitations."
+    },
+    "/organizations/{orgId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/WorkspaceProject" },
+      "description": "Organization-scoped listing evaluation projects."
+    },
+    "/organizations/{orgId}/projects/{projectId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ProjectComment" },
+      "description": "Team notes and review comments on a project."
+    },
+    "/organizations/{orgId}/projects/{projectId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceDocumentRecord" },
+      "description": "Private uploaded document metadata referencing Cloud Storage."
+    },
+    "/organizations/{orgId}/billing/{docId}": {
+      "schema": { "$ref": "#/entities/OrganizationSubscription" },
+      "description": "Organization commercial subscription plan and lifecycle state."
+    },
+    "/organizations/{orgId}/usage/{periodKey}": {
+      "schema": { "$ref": "#/entities/OrganizationUsagePeriod" },
+      "description": "Organization monthly usage metering and quota counters."
+    },
+    "/organizations/{orgId}/checkoutSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/CheckoutSession" },
+      "description": "Checkout orders and hosted redirect state."
+    },
+    "/organizations/{orgId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceRecord" },
+      "description": "Immutable historical organization billing invoices."
+    },
+    "/organizations/{orgId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment gateway transaction attempts and settlement records."
+    },
+    "/organizations/{orgId}/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/RefundRecord" },
+      "description": "Full and partial refund tracking records."
+    },
+    "/platformRoles/{uid}": {
+      "schema": { "$ref": "#/entities/PlatformRoleAssignment" },
+      "description": "Server-controlled ExchangeMatch platform staff role assignments."
+    },
+    "/platform/auditLogs/entries/{logId}": {
+      "schema": { "$ref": "#/entities/PlatformAuditLog" },
+      "description": "Immutable platform administration audit log."
+    },
+    "/aiUsageLogs/{usageId}": {
+      "schema": { "$ref": "#/entities/AiUsageRecord" },
+      "description": "Per-tenant AI usage logs written exclusively by backend services."
+    }
+  }
+}
