@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -26,6 +27,7 @@ import type {
   SupportedProviderId,
 } from '../types/billing';
 import type { AppView } from '../types/exchange';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { InvoiceDetailModal } from './InvoiceDetailModal';
 
 interface CheckoutViewProps {
@@ -53,6 +55,7 @@ export function CheckoutView({
   initialSessionId,
   onNavigate,
 }: CheckoutViewProps) {
+  const { t, isRTL, formatDate, formatCurrency } = useI18n();
   const {
     authReady,
     firebaseUser,
@@ -152,7 +155,7 @@ export function CheckoutView({
   if (!authReady) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-600">
-        Initializing checkout workspace...
+        {t('common.loading')}
       </div>
     );
   }
@@ -163,17 +166,14 @@ export function CheckoutView({
         <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-8 text-center space-y-4">
           <Lock className="w-9 h-9 text-navy-900 mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            Sign In Required for Subscription Checkout
+            {t('billing.signInRequiredCheckout')}
           </h1>
-          <p className="text-sm text-slate-600">
-            Subscriptions and invoices belong to an authenticated organization workspace.
-          </p>
           <button
             type="button"
             onClick={() => onNavigate({ page: 'auth', mode: 'login' })}
             className="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg cursor-pointer"
           >
-            Sign In to Continue
+            {t('billing.signInToContinue')}
           </button>
         </div>
       </div>
@@ -260,14 +260,13 @@ export function CheckoutView({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-emerald-400">
-              TEST / SIMULATED CHECKOUT · Provider-Independent Billing
+              {t('billing.checkoutBannerTag')}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-              Subscription Order &amp; Checkout
+              {t('billing.checkoutTitle')}
             </h1>
             <p className="text-xs text-slate-300 mt-1">
-              Review plan allowances, tax calculation, and billing profile for{' '}
-              <strong>{activeOrganization?.organization.name || activeOrgId}</strong>. Zero card numbers or CVV values are collected here.
+              <strong><bdi>{activeOrganization?.organization.name || activeOrgId}</bdi></strong>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -276,15 +275,19 @@ export function CheckoutView({
               onClick={() => onNavigate({ page: 'pricing' })}
               className="px-3.5 py-2 text-xs font-semibold bg-navy-900 hover:bg-navy-800 border border-navy-700 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Plans</span>
+              {isRTL ? (
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{t('nav.plans')}</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'billing' })}
               className="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg whitespace-nowrap cursor-pointer"
             >
-              Billing &amp; Invoices
+              {t('nav.billing')}
             </button>
           </div>
         </div>
@@ -294,7 +297,8 @@ export function CheckoutView({
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <strong>Simulated Checkout Disclosure (TEST / SIMULATED):</strong> MockPaymentProvider executes development-only simulated transactions and test invoices. No real bank cards are charged and no card credentials are ever collected or stored by ExchangeMatch.
+            <strong>{t('billing.simulatedDisclosureTitle')}</strong>{' '}
+            {t('billing.simulatedDisclosureBody')}
           </div>
         </div>
 
@@ -314,7 +318,7 @@ export function CheckoutView({
                 onClick={() => setShowInvoiceModal(true)}
                 className="px-3 py-1.5 font-semibold bg-navy-900 text-white rounded-lg cursor-pointer"
               >
-                View Invoice ({activeInvoice.invoiceNumber})
+                {t('billing.inspectInvoice')} (<bdi>{activeInvoice.invoiceNumber}</bdi>)
               </button>
             )}
           </div>
@@ -327,7 +331,7 @@ export function CheckoutView({
             <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-display text-base font-bold text-navy-900">
-                  1. Plan &amp; Billing Cadence
+                  {t('billing.step1Cadence')}
                 </h2>
                 <div className="inline-flex p-1 bg-slate-100 rounded-lg text-xs font-semibold">
                   <button
@@ -338,7 +342,7 @@ export function CheckoutView({
                       interval === 'monthly' ? 'bg-navy-900 text-white' : 'text-slate-600'
                     }`}
                   >
-                    Monthly
+                    {t('billing.monthly')}
                   </button>
                   <button
                     type="button"
@@ -348,7 +352,7 @@ export function CheckoutView({
                       interval === 'annual' ? 'bg-navy-900 text-white' : 'text-slate-600'
                     }`}
                   >
-                    Annual (Save 20%)
+                    {t('billing.annualCadence')}
                   </button>
                 </div>
               </div>
@@ -363,7 +367,7 @@ export function CheckoutView({
                       type="button"
                       disabled={Boolean(activeSession)}
                       onClick={() => setSelectedPlanId(p.planId)}
-                      className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                      className={`p-4 rounded-xl border text-start transition-colors cursor-pointer ${
                         selected
                           ? 'border-emerald-600 bg-emerald-50/40'
                           : 'border-slate-200 hover:bg-slate-50'
@@ -371,14 +375,13 @@ export function CheckoutView({
                     >
                       <p className="font-display text-sm font-bold text-navy-900">{p.name}</p>
                       <p className="font-mono text-lg font-bold text-navy-900 mt-1 tabular-nums">
-                        ${price}
+                        {formatCurrency(price)}
                         <span className="text-[11px] font-normal text-slate-500">
                           /{interval === 'annual' ? 'yr' : 'mo'}
                         </span>
                       </p>
                       <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
-                        {p.quotas.maxSeats} seats · {p.quotas.maxActiveProjects} projects ·{' '}
-                        {p.quotas.maxMonthlyAiRequests} AI/mo
+                        {p.quotas.maxSeats} · {p.quotas.maxActiveProjects} · {p.quotas.maxMonthlyAiRequests}
                       </p>
                     </button>
                   );
@@ -386,22 +389,21 @@ export function CheckoutView({
               </div>
 
               <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
-                <span>Vault Storage: {selectedPlanDef.quotas.maxStorageMb} MB</span>
-                <span>Monthly Exports: {selectedPlanDef.quotas.maxMonthlyExports}</span>
-                <span>Docs / Project: {selectedPlanDef.quotas.maxDocumentsPerProject}</span>
-                <span>Automatic Overages: $0.00 (Hard Quota Ceilings)</span>
+                <span>{t('billing.meterStorage')}: {selectedPlanDef.quotas.maxStorageMb} MB</span>
+                <span>{t('billing.meterExports')}: {selectedPlanDef.quotas.maxMonthlyExports}</span>
+                <span>{t('billing.zeroOverageNotice')}</span>
               </div>
             </section>
 
             {/* Step 2: Organization Billing Details */}
             <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <h2 className="font-display text-base font-bold text-navy-900">
-                2. Organization Billing &amp; Tax Details
+                {t('billing.step2Details')}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="block font-semibold text-navy-900 mb-1">
-                    Billing Organization Name
+                    {t('billing.billingName')}
                   </label>
                   <input
                     type="text"
@@ -413,9 +415,12 @@ export function CheckoutView({
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">Billing Email</label>
+                  <label className="block font-semibold text-navy-900 mb-1">
+                    {t('billing.billingEmail')}
+                  </label>
                   <input
                     type="email"
+                    dir="ltr"
                     disabled={Boolean(activeSession)}
                     value={billingEmail}
                     onChange={(e) => setBillingEmail(e.target.value)}
@@ -425,7 +430,7 @@ export function CheckoutView({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-navy-900 mb-1">
-                    Billing Street / Jurisdiction Address
+                    {t('billing.billingAddress')}
                   </label>
                   <input
                     type="text"
@@ -437,9 +442,12 @@ export function CheckoutView({
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-navy-900 mb-1">Country Code</label>
+                  <label className="block font-semibold text-navy-900 mb-1">
+                    {t('billing.countryCode')}
+                  </label>
                   <input
                     type="text"
+                    dir="ltr"
                     disabled={Boolean(activeSession)}
                     value={billingCountry}
                     onChange={(e) => setBillingCountry(e.target.value)}
@@ -449,10 +457,11 @@ export function CheckoutView({
                 </div>
                 <div>
                   <label className="block font-semibold text-navy-900 mb-1">
-                    Tax / VAT Registration Number (Optional)
+                    {t('billing.taxId')}
                   </label>
                   <input
                     type="text"
+                    dir="ltr"
                     disabled={Boolean(activeSession)}
                     value={taxId}
                     onChange={(e) => setTaxId(e.target.value)}
@@ -467,7 +476,7 @@ export function CheckoutView({
             <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <h2 className="font-display text-base font-bold text-navy-900 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-emerald-700" aria-hidden="true" />
-                <span>3. Payment Gateway Adapter</span>
+                <span>{t('billing.step3Gateway')}</span>
               </h2>
               <div className="space-y-2.5 text-xs">
                 {providers.map((prov) => {
@@ -519,7 +528,7 @@ export function CheckoutView({
             <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <h2 className="font-display text-lg font-bold text-navy-900">
-                  Order Summary
+                  {t('billing.orderSummary')}
                 </h2>
                 <span className="font-mono text-xs text-slate-500">
                   {quote?.currency || 'USD'}
@@ -527,7 +536,7 @@ export function CheckoutView({
               </div>
 
               {loadingQuote && !quote ? (
-                <p className="text-xs text-slate-500">Computing deterministic quote...</p>
+                <p className="text-xs text-slate-500">{t('common.loading')}</p>
               ) : quote ? (
                 <div className="space-y-3 text-xs tabular-nums">
                   <div className="space-y-1.5 divide-y divide-slate-100">
@@ -535,9 +544,7 @@ export function CheckoutView({
                       <div key={li.lineId} className="py-2 flex items-start justify-between gap-3">
                         <span className="text-slate-700">{li.description}</span>
                         <span className="font-mono font-semibold text-navy-900 shrink-0">
-                          {li.amountUsd < 0
-                            ? `-$${Math.abs(li.amountUsd).toFixed(2)}`
-                            : `$${li.amountUsd.toFixed(2)}`}
+                          <bdi>{formatCurrency(li.amountUsd)}</bdi>
                         </span>
                       </div>
                     ))}
@@ -545,21 +552,19 @@ export function CheckoutView({
 
                   <div className="pt-2 border-t border-slate-200 space-y-1.5">
                     <div className="flex justify-between text-slate-600">
-                      <span>Change Classification</span>
-                      <span className="font-semibold capitalize text-navy-900">
-                        {quote.changeType.replace('_', ' ')} ({quote.applyTiming.replace('_', ' ')})
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-slate-600">
-                      <span>Billing Period</span>
+                      <span>{t('common.date')}</span>
                       <span className="font-mono">
-                        {new Date(quote.billingPeriodStart).toLocaleDateString()} –{' '}
-                        {new Date(quote.billingPeriodEnd).toLocaleDateString()}
+                        <bdi>
+                          {formatDate(quote.billingPeriodStart)} –{' '}
+                          {formatDate(quote.billingPeriodEnd)}
+                        </bdi>
                       </span>
                     </div>
                     <div className="flex justify-between text-base font-bold text-navy-900 pt-2 border-t border-slate-200">
-                      <span>Total Due Today</span>
-                      <span className="font-mono">${quote.totalUsd.toFixed(2)}</span>
+                      <span>{t('billing.totalDueToday')}</span>
+                      <span className="font-mono">
+                        <bdi>{formatCurrency(quote.totalUsd)}</bdi>
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -573,26 +578,24 @@ export function CheckoutView({
                   className="w-full py-3 px-4 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 rounded-lg cursor-pointer"
                 >
                   {submitting
-                    ? 'Creating Order...'
-                    : !activeOrgCapabilities.canEditOrgSettings
-                      ? 'Owner or Admin Role Required'
-                      : 'Confirm Order & Enter Checkout'}
+                    ? t('billing.creatingOrderBtn')
+                    : t('billing.confirmOrderBtn')}
                 </button>
               ) : (
                 <div className="pt-3 border-t border-slate-200 space-y-4">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-navy-900">
-                      Simulated Hosted Gateway ({activeSession.environmentLabel})
+                      {activeSession.environmentLabel}
                     </p>
                     <p className={`text-xs font-semibold ${ORDER_STATUS_META[activeSession.status].tone}`}>
-                      Order State: {ORDER_STATUS_META[activeSession.status].label}
+                      {ORDER_STATUS_META[activeSession.status].label}
                     </p>
                     <p className="font-mono text-[11px] text-slate-500">
-                      Session: {activeSession.sessionId}
+                      <bdi>{activeSession.sessionId}</bdi>
                     </p>
                     {activeTx && (
                       <p className="font-mono text-[11px] text-slate-600">
-                        Tx Ref: {activeTx.providerTransactionRef} ({activeTx.status})
+                        <bdi>{activeTx.providerTransactionRef}</bdi> ({activeTx.status})
                       </p>
                     )}
                   </div>
@@ -608,7 +611,7 @@ export function CheckoutView({
                         className="w-full py-2.5 px-4 font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        <span>Simulate Successful Payment (TEST)</span>
+                        <span>{t('billing.simulatePaySuccess')}</span>
                       </button>
                       <div className="grid grid-cols-2 gap-2">
                         <button
@@ -618,7 +621,7 @@ export function CheckoutView({
                           className="py-2 px-3 font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg inline-flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Simulate Decline</span>
+                          <span>{t('billing.simulateDecline')}</span>
                         </button>
                         <button
                           type="button"
@@ -627,7 +630,7 @@ export function CheckoutView({
                           className="py-2 px-3 font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg inline-flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Keep Pending</span>
+                          <span>{t('billing.keepPending')}</span>
                         </button>
                         <button
                           type="button"
@@ -635,7 +638,7 @@ export function CheckoutView({
                           onClick={() => void handleSimulatedOutcome('expired_checkout')}
                           className="py-2 px-3 font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
                         >
-                          Expire Session
+                          {t('billing.expireSession')}
                         </button>
                         <button
                           type="button"
@@ -643,7 +646,7 @@ export function CheckoutView({
                           onClick={() => void handleSimulatedOutcome('canceled_order')}
                           className="py-2 px-3 font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
                         >
-                          Cancel Order
+                          {t('billing.cancelOrder')}
                         </button>
                       </div>
                     </div>
@@ -657,7 +660,7 @@ export function CheckoutView({
                         className="flex-1 py-2 px-3 text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Inspect Invoice</span>
+                        <span>{t('billing.inspectInvoice')}</span>
                       </button>
                     )}
                     <button
@@ -669,7 +672,7 @@ export function CheckoutView({
                       }}
                       className="flex-1 py-2 px-3 text-xs font-semibold text-navy-900 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer"
                     >
-                      Start New Order
+                      {t('billing.startNewOrder')}
                     </button>
                   </div>
                 </div>
@@ -677,9 +680,7 @@ export function CheckoutView({
 
               <div className="pt-2 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  ExchangeMatch never stores PAN or CVV fields. Production integrations delegate payment capture strictly to the selected provider&apos;s hosted or tokenized interface.
-                </span>
+                <span>{t('billing.gatewayDisclosureFooter')}</span>
               </div>
             </section>
           </div>

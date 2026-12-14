@@ -19,6 +19,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { saasApiClient } from '../services/apiClient';
 
 type ControlCenterTab =
@@ -40,6 +41,7 @@ type ControlCenterTab =
 type DateRangeOption = 'today' | '7d' | '30d' | '90d' | 'year' | 'custom';
 
 export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (view: any) => void }) {
+  const { t, formatDate, formatCurrency, formatNumber } = useI18n();
   const { firebaseUser, platformCapabilities } = useAuth();
   const [tab, setTab] = useState<ControlCenterTab>('executive');
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
@@ -123,17 +125,17 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
       <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-4 max-w-xl mx-auto my-12">
         <ShieldAlert className="w-10 h-10 text-rose-700 mx-auto" aria-hidden="true" />
         <h2 className="font-display text-xl font-bold text-navy-900">
-          Platform Staff Authorization Required (403)
+          {t('controlCenter.staffAuthRequired')}
         </h2>
         <p className="text-xs text-slate-600">
-          The ExchangeMatch Business Control Center requires verified Platform Owner or Administrator privileges.
+          {t('controlCenter.staffAuthDesc')}
         </p>
         <button
           type="button"
           onClick={() => onNavigate({ page: 'auth', mode: 'login' })}
           className="px-4 py-2 text-xs font-semibold text-white bg-navy-900 rounded-lg cursor-pointer"
         >
-          Sign In as Staff
+          {t('controlCenter.signInAsStaff')}
         </button>
       </div>
     );
@@ -153,26 +155,26 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold text-emerald-400">
-                Phase 3.4 · Enterprise Readiness, Advanced Security &amp; Operational Automation
+                {t('controlCenter.bannerTag')}
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-                ExchangeMatch Business Control Center
+                {t('controlCenter.title')}
               </h1>
               <p className="text-xs text-slate-300 mt-1">
-                Executive analytics, tenant isolation validation, incident register, background automation, and deployment readiness.
+                {t('controlCenter.subtitle')}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-1 bg-navy-900 border border-navy-700 p-1 rounded-lg text-xs font-semibold">
-                <Filter className="w-3.5 h-3.5 text-emerald-400 ml-1.5" aria-hidden="true" />
+                <Filter className="w-3.5 h-3.5 text-emerald-400 ms-1.5" aria-hidden="true" />
                 {(
                   [
-                    ['today', 'Today'],
-                    ['7d', '7 Days'],
-                    ['30d', '30 Days'],
-                    ['90d', '90 Days'],
-                    ['year', '1 Year'],
+                    ['today', t('controlCenter.rangeToday')],
+                    ['7d', t('controlCenter.range7d')],
+                    ['30d', t('controlCenter.range30d')],
+                    ['90d', t('controlCenter.range90d')],
+                    ['year', t('controlCenter.rangeYear')],
                   ] as const
                 ).map(([val, label]) => (
                   <button
@@ -194,7 +196,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                 className="px-3 py-2 text-xs font-semibold bg-navy-900 hover:bg-navy-800 border border-navy-700 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Refresh</span>
+                <span>{t('controlCenter.refreshBtn')}</span>
               </button>
             </div>
           </div>
@@ -203,18 +205,18 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
           <nav aria-label="Business control center navigation" className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-navy-800">
             {(
               [
-                ['executive', 'Executive Dashboard'],
-                ['customers', 'Customer Directory'],
-                ['subscriptions', 'Subscription Ops'],
-                ['financial', 'Financial Intelligence'],
-                ['usage', 'Usage & Resources'],
-                ['ai-ops', 'AI Operations'],
-                ['support', 'Support Tickets'],
-                ['incidents', 'Incident Register'],
-                ['jobs', 'Background Automation'],
-                ['test-suite', 'Security Test Suite'],
-                ['checklist', 'Deployment Readiness'],
-                ['infrastructure', 'Infrastructure Health'],
+                ['executive', t('controlCenter.tabExecutive')],
+                ['customers', t('controlCenter.tabCustomers')],
+                ['subscriptions', t('controlCenter.tabSubscriptions')],
+                ['financial', t('controlCenter.tabFinancial')],
+                ['usage', t('controlCenter.tabUsage')],
+                ['ai-ops', t('controlCenter.tabAiOps')],
+                ['support', t('controlCenter.tabSupport')],
+                ['incidents', t('controlCenter.tabIncidents')],
+                ['jobs', t('controlCenter.tabJobs')],
+                ['test-suite', t('controlCenter.tabTestSuite')],
+                ['checklist', t('controlCenter.tabChecklist')],
+                ['infrastructure', t('controlCenter.tabHealth')],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -248,7 +250,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
 
         {loading && !data ? (
           <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-xs text-slate-500">
-            Aggregating enterprise telemetry and operational metrics...
+            {t('controlCenter.loadingTelemetry')}
           </div>
         ) : data ? (
           <>
@@ -258,53 +260,53 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 tabular-nums">
                   <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
                     <div className="flex items-center justify-between text-slate-500 text-xs">
-                      <span>Monthly Recurring Revenue (MRR)</span>
+                      <span>{t('controlCenter.mrrLabel')}</span>
                       <TrendingUp className="w-4 h-4 text-emerald-700" aria-hidden="true" />
                     </div>
                     <p className="font-display text-3xl font-bold text-navy-900">
-                      ${data.financialKpis.mrrUsd.toLocaleString()}
+                      <bdi>{formatCurrency(data.financialKpis.mrrUsd)}</bdi>
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      ARR: <strong className="font-mono text-navy-900">${data.financialKpis.arrUsd.toLocaleString()}</strong> · ARPA: ${data.financialKpis.arpaUsd}
+                      ARR: <bdi className="font-mono font-bold text-navy-900">{formatCurrency(data.financialKpis.arrUsd)}</bdi> · ARPA: <bdi>{formatCurrency(data.financialKpis.arpaUsd)}</bdi>
                     </p>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
                     <div className="flex items-center justify-between text-slate-500 text-xs">
-                      <span>Active Organizations</span>
+                      <span>{t('controlCenter.activeOrgsLabel')}</span>
                       <Users className="w-4 h-4 text-emerald-700" aria-hidden="true" />
                     </div>
                     <p className="font-display text-3xl font-bold text-emerald-700">
-                      {data.customerKpis.activeOrganizations}
+                      {formatNumber(data.customerKpis.activeOrganizations)}
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Paid: <strong className="text-navy-900">{data.customerKpis.paidOrganizations}</strong> · Trial: {data.customerKpis.trialOrganizations}
+                      Paid: <strong className="text-navy-900">{formatNumber(data.customerKpis.paidOrganizations)}</strong> · Trial: {formatNumber(data.customerKpis.trialOrganizations)}
                     </p>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
                     <div className="flex items-center justify-between text-slate-500 text-xs">
-                      <span>Monthly AI Requests</span>
+                      <span>{t('controlCenter.totalAiRequestsLabel')}</span>
                       <Cpu className="w-4 h-4 text-navy-900" aria-hidden="true" />
                     </div>
                     <p className="font-display text-3xl font-bold text-navy-900">
-                      {data.usageKpis.totalAiRequests.toLocaleString()}
+                      {formatNumber(data.usageKpis.totalAiRequests)}
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Tokens: <strong className="font-mono text-navy-900">{(data.usageKpis.aiTokenConsumption / 1_000_000).toFixed(1)}M</strong>
+                      Tokens: <bdi className="font-mono font-bold text-navy-900">{(data.usageKpis.aiTokenConsumption / 1_000_000).toFixed(1)}M</bdi>
                     </p>
                   </div>
 
                   <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
                     <div className="flex items-center justify-between text-slate-500 text-xs">
-                      <span>Operational Incidents</span>
+                      <span>{t('controlCenter.incidentsLabel')}</span>
                       <ShieldAlert className="w-4 h-4 text-amber-700" aria-hidden="true" />
                     </div>
                     <p className="font-display text-3xl font-bold text-amber-700">
                       {incidents.filter((i: any) => i.status !== 'Resolved' && i.status !== 'Closed').length}
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      Total Recorded Incidents: {incidents.length}
+                      Total: {incidents.length}
                     </p>
                   </div>
                 </div>
@@ -313,24 +315,24 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                   <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                     <h2 className="font-display text-base font-bold text-navy-900 flex items-center gap-2">
                       <Users className="w-4 h-4 text-emerald-700" aria-hidden="true" />
-                      <span>Customer &amp; Organization Growth</span>
+                      <span>{t('controlCenter.customerGrowthTitle')}</span>
                     </h2>
                     <div className="divide-y divide-slate-100 text-xs tabular-nums">
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-slate-600">Total Registered Organizations</span>
-                        <strong className="font-mono text-navy-900">{data.customerKpis.totalOrganizations}</strong>
+                        <strong className="font-mono text-navy-900">{formatNumber(data.customerKpis.totalOrganizations)}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-slate-600">New Organizations This Month</span>
-                        <strong className="font-mono text-emerald-700">+{data.customerKpis.newOrgsThisMonth}</strong>
+                        <strong className="font-mono text-emerald-700">+{formatNumber(data.customerKpis.newOrgsThisMonth)}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-slate-600">Paid Tier Subscriptions</span>
-                        <strong className="font-mono text-navy-900">{data.customerKpis.paidOrganizations}</strong>
+                        <strong className="font-mono text-navy-900">{formatNumber(data.customerKpis.paidOrganizations)}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
                         <span className="text-slate-600">Trial Subscriptions (Active 14d)</span>
-                        <strong className="font-mono text-navy-900">{data.customerKpis.trialOrganizations}</strong>
+                        <strong className="font-mono text-navy-900">{formatNumber(data.customerKpis.trialOrganizations)}</strong>
                       </div>
                     </div>
                   </section>
@@ -338,24 +340,24 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                   <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                     <h2 className="font-display text-base font-bold text-navy-900 flex items-center gap-2">
                       <CreditCard className="w-4 h-4 text-emerald-700" aria-hidden="true" />
-                      <span>Subscription Tier Distribution</span>
+                      <span>{t('controlCenter.tierDistributionTitle')}</span>
                     </h2>
                     <div className="divide-y divide-slate-100 text-xs tabular-nums">
                       <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600">Starter Plan ($49/mo)</span>
-                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.starter} orgs</strong>
+                        <span className="text-slate-600">Starter Plan (<bdi>$49/mo</bdi>)</span>
+                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.starter}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600">Professional Plan ($149/mo)</span>
-                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.professional} orgs</strong>
+                        <span className="text-slate-600">Professional Plan (<bdi>$149/mo</bdi>)</span>
+                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.professional}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600">Business Plan ($299/mo)</span>
-                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.business} orgs</strong>
+                        <span className="text-slate-600">Business Plan (<bdi>$299/mo</bdi>)</span>
+                        <strong className="font-mono text-navy-900">{data.subscriptionKpis.planDistribution.business}</strong>
                       </div>
                       <div className="py-2.5 flex items-center justify-between">
-                        <span className="text-slate-600">Estimated Churn Rate</span>
-                        <strong className="font-mono text-emerald-700">{data.financialKpis.churnRatePercent}%</strong>
+                        <span className="text-slate-600">Churn Rate</span>
+                        <strong className="font-mono text-emerald-700"><bdi>{data.financialKpis.churnRatePercent}%</bdi></strong>
                       </div>
                     </div>
                   </section>
@@ -369,49 +371,50 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy-900">
-                      Customer &amp; Organization Directory ({filteredOrgs.length})
+                      {t('controlCenter.tabCustomers')} ({filteredOrgs.length})
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Tenant-isolated organization records and consumption metrics.
-                    </p>
                   </div>
                   <input
                     type="search"
                     value={orgSearch}
                     onChange={(e) => setOrgSearch(e.target.value)}
-                    placeholder="Search organization name or ID..."
+                    placeholder={t('controlCenter.directorySearchPlaceholder')}
                     className="px-3 py-2 text-xs border border-slate-300 rounded-lg w-full sm:w-72"
                   />
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Organization Name</th>
-                        <th className="py-3 pr-4">Plan &amp; Status</th>
-                        <th className="py-3 pr-4 text-right">Seats</th>
-                        <th className="py-3 pr-4 text-right">AI Requests</th>
-                        <th className="py-3 pr-4 text-right">Vault Storage</th>
-                        <th className="py-3 text-right">Registered</th>
+                        <th className="py-3 pe-4">{t('controlCenter.colOrgName')}</th>
+                        <th className="py-3 pe-4">{t('controlCenter.colPlanStatus')}</th>
+                        <th className="py-3 pe-4 text-end">{t('controlCenter.colSeats')}</th>
+                        <th className="py-3 pe-4 text-end">{t('controlCenter.colAiRequests')}</th>
+                        <th className="py-3 pe-4 text-end">{t('controlCenter.colVaultStorage')}</th>
+                        <th className="py-3 text-end">{t('controlCenter.colRegistered')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filteredOrgs.map((org: any) => (
                         <tr key={org.orgId} className="hover:bg-slate-50">
-                          <td className="py-3 pr-4">
-                            <p className="font-semibold text-navy-900">{org.name}</p>
-                            <p className="font-mono text-[11px] text-slate-500">{org.orgId}</p>
+                          <td className="py-3 pe-4">
+                            <p className="font-semibold text-navy-900">
+                              <bdi>{org.name}</bdi>
+                            </p>
+                            <p className="font-mono text-[11px] text-slate-500">
+                              <bdi>{org.orgId}</bdi>
+                            </p>
                           </td>
-                          <td className="py-3 pr-4">
+                          <td className="py-3 pe-4">
                             <span className="font-semibold capitalize text-navy-900">{org.planId}</span> ·{' '}
                             <span className="text-slate-600 uppercase">{org.status}</span>
                           </td>
-                          <td className="py-3 pr-4 text-right font-mono">{org.membersCount}</td>
-                          <td className="py-3 pr-4 text-right font-mono">{org.aiRequestsUsed}</td>
-                          <td className="py-3 pr-4 text-right font-mono">{org.storageMb} MB</td>
-                          <td className="py-3 text-right font-mono text-slate-500">
-                            {new Date(org.createdAt).toLocaleDateString()}
+                          <td className="py-3 pe-4 text-end font-mono">{org.membersCount}</td>
+                          <td className="py-3 pe-4 text-end font-mono">{org.aiRequestsUsed}</td>
+                          <td className="py-3 pe-4 text-end font-mono"><bdi>{org.storageMb} MB</bdi></td>
+                          <td className="py-3 text-end font-mono text-slate-500">
+                            <bdi>{formatDate(org.createdAt)}</bdi>
                           </td>
                         </tr>
                       ))}
@@ -502,29 +505,33 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
             {tab === 'ai-ops' && (
               <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-navy-900">
-                  AI Operations &amp; Model Telemetry
+                  {t('controlCenter.aiOpsTitle')}
                 </h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Model ID</th>
-                        <th className="py-3 pr-4 text-right">Total Calls</th>
-                        <th className="py-3 pr-4 text-right">Success / Fail</th>
-                        <th className="py-3 pr-4 text-right">Avg Latency</th>
-                        <th className="py-3 text-right">Est. Cost</th>
+                        <th className="py-3 pe-4">Model ID</th>
+                        <th className="py-3 pe-4 text-end">Total Calls</th>
+                        <th className="py-3 pe-4 text-end">Success / Fail</th>
+                        <th className="py-3 pe-4 text-end">Avg Latency</th>
+                        <th className="py-3 text-end">Est. Cost</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {(data.aiOperations ?? []).map((op: any) => (
                         <tr key={op.modelId}>
-                          <td className="py-3 pr-4 font-mono font-semibold text-navy-900">{op.modelId}</td>
-                          <td className="py-3 pr-4 text-right font-mono">{op.totalCalls.toLocaleString()}</td>
-                          <td className="py-3 pr-4 text-right font-mono text-emerald-700">
+                          <td className="py-3 pe-4 font-mono font-semibold text-navy-900">
+                            <bdi>{op.modelId}</bdi>
+                          </td>
+                          <td className="py-3 pe-4 text-end font-mono">{formatNumber(op.totalCalls)}</td>
+                          <td className="py-3 pe-4 text-end font-mono text-emerald-700">
                             {op.successfulCalls} / <span className="text-rose-700">{op.failedCalls}</span>
                           </td>
-                          <td className="py-3 pr-4 text-right font-mono">{op.averageLatencyMs} ms</td>
-                          <td className="py-3 text-right font-mono font-bold text-navy-900">${op.estimatedCostUsd.toFixed(2)}</td>
+                          <td className="py-3 pe-4 text-end font-mono"><bdi>{op.averageLatencyMs} ms</bdi></td>
+                          <td className="py-3 text-end font-mono font-bold text-navy-900">
+                            <bdi>{formatCurrency(op.estimatedCostUsd)}</bdi>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -537,32 +544,32 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
             {tab === 'support' && (
               <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-navy-900">
-                  Customer Support Management &amp; Ticketing Queue ({data.supportTickets.length})
+                  {t('controlCenter.supportTitle', { count: data.supportTickets.length })}
                 </h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Ticket ID &amp; Org</th>
-                        <th className="py-3 pr-4">Subject</th>
-                        <th className="py-3 pr-4">Category</th>
-                        <th className="py-3 pr-4">Priority</th>
-                        <th className="py-3 pr-4">Status</th>
-                        <th className="py-3 text-right">Assignee</th>
+                        <th className="py-3 pe-4">Ticket ID &amp; Org</th>
+                        <th className="py-3 pe-4">Subject</th>
+                        <th className="py-3 pe-4">Category</th>
+                        <th className="py-3 pe-4">Priority</th>
+                        <th className="py-3 pe-4">Status</th>
+                        <th className="py-3 text-end">Assignee</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {(data.supportTickets ?? []).map((tkt: any) => (
                         <tr key={tkt.ticketId} className="hover:bg-slate-50">
-                          <td className="py-3 pr-4">
-                            <p className="font-mono font-bold text-navy-900">{tkt.ticketId}</p>
-                            <p className="text-[11px] text-slate-500">{tkt.orgName}</p>
+                          <td className="py-3 pe-4">
+                            <p className="font-mono font-bold text-navy-900"><bdi>{tkt.ticketId}</bdi></p>
+                            <p className="text-[11px] text-slate-500"><bdi>{tkt.orgName}</bdi></p>
                           </td>
-                          <td className="py-3 pr-4 font-medium text-slate-900">{tkt.subject}</td>
-                          <td className="py-3 pr-4">{tkt.category}</td>
-                          <td className="py-3 pr-4 font-semibold">{tkt.priority}</td>
-                          <td className="py-3 pr-4 font-semibold uppercase">{tkt.status}</td>
-                          <td className="py-3 text-right text-slate-600">{tkt.assignee}</td>
+                          <td className="py-3 pe-4 font-medium text-slate-900">{tkt.subject}</td>
+                          <td className="py-3 pe-4">{tkt.category}</td>
+                          <td className="py-3 pe-4 font-semibold">{tkt.priority}</td>
+                          <td className="py-3 pe-4 font-semibold uppercase">{tkt.status}</td>
+                          <td className="py-3 text-end text-slate-600">{tkt.assignee}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -591,33 +598,33 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
             {tab === 'infrastructure' && (
               <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                 <h2 className="font-display text-lg font-bold text-navy-900">
-                  Application &amp; Infrastructure Health
+                  {t('controlCenter.healthTitle')}
                 </h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Service Component</th>
-                        <th className="py-3 pr-4">Status</th>
-                        <th className="py-3 pr-4 text-right">Latency</th>
-                        <th className="py-3 pr-4 text-right">Uptime</th>
-                        <th className="py-3 text-right">Last Health Check</th>
+                        <th className="py-3 pe-4">Service Component</th>
+                        <th className="py-3 pe-4">Status</th>
+                        <th className="py-3 pe-4 text-end">Latency</th>
+                        <th className="py-3 pe-4 text-end">Uptime</th>
+                        <th className="py-3 text-end">Last Health Check</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {(data.infrastructureHealth ?? []).map((inf: any) => (
                         <tr key={inf.serviceName}>
-                          <td className="py-3 pr-4 font-semibold text-navy-900">{inf.serviceName}</td>
-                          <td className="py-3 pr-4">
+                          <td className="py-3 pe-4 font-semibold text-navy-900">{inf.serviceName}</td>
+                          <td className="py-3 pe-4">
                             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{inf.status}</span>
                             </span>
                           </td>
-                          <td className="py-3 pr-4 text-right font-mono">{inf.latencyMs} ms</td>
-                          <td className="py-3 pr-4 text-right font-mono">{inf.uptimePercent}%</td>
-                          <td className="py-3 text-right font-mono text-slate-500">
-                            {new Date(inf.lastCheckedAt).toLocaleTimeString()}
+                          <td className="py-3 pe-4 text-end font-mono"><bdi>{inf.latencyMs} ms</bdi></td>
+                          <td className="py-3 pe-4 text-end font-mono"><bdi>{inf.uptimePercent}%</bdi></td>
+                          <td className="py-3 text-end font-mono text-slate-500">
+                            <bdi>{formatDate(inf.lastCheckedAt)}</bdi>
                           </td>
                         </tr>
                       ))}
@@ -634,45 +641,42 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy-900 flex items-center gap-2">
                       <ShieldAlert className="w-5 h-5 text-amber-700" aria-hidden="true" />
-                      <span>Operational Incident Register ({incidents.length})</span>
+                      <span>{t('controlCenter.incidentsTitle', { count: incidents.length })}</span>
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Track security incidents, severity levels, affected services, and resolution notes.
-                    </p>
                   </div>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Incident ID</th>
-                        <th className="py-3 pr-4">Severity &amp; Service</th>
-                        <th className="py-3 pr-4">Description</th>
-                        <th className="py-3 pr-4">Status</th>
-                        <th className="py-3 text-right">Actions</th>
+                        <th className="py-3 pe-4">Incident ID</th>
+                        <th className="py-3 pe-4">Severity &amp; Service</th>
+                        <th className="py-3 pe-4">Description</th>
+                        <th className="py-3 pe-4">Status</th>
+                        <th className="py-3 text-end">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {incidents.map((inc: any) => (
                         <tr key={inc.incidentId} className="hover:bg-slate-50">
-                          <td className="py-3 pr-4 font-mono font-bold text-navy-900">
-                            {inc.incidentId}
+                          <td className="py-3 pe-4 font-mono font-bold text-navy-900">
+                            <bdi>{inc.incidentId}</bdi>
                           </td>
-                          <td className="py-3 pr-4">
+                          <td className="py-3 pe-4">
                             <span className="font-semibold text-amber-800">{inc.severity}</span> ·{' '}
                             <span className="text-slate-900">{inc.affectedService}</span>
                           </td>
-                          <td className="py-3 pr-4 text-slate-700 max-w-md">{inc.description}</td>
-                          <td className="py-3 pr-4 font-semibold uppercase">{inc.status}</td>
-                          <td className="py-3 text-right space-x-2">
+                          <td className="py-3 pe-4 text-slate-700 max-w-md">{inc.description}</td>
+                          <td className="py-3 pe-4 font-semibold uppercase">{inc.status}</td>
+                          <td className="py-3 text-end space-x-2">
                             {inc.status !== 'Resolved' && (
                               <button
                                 type="button"
                                 onClick={() => void handleUpdateIncident(inc.incidentId, 'Resolved')}
                                 className="px-2.5 py-1 font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded cursor-pointer"
                               >
-                                Resolve
+                                {t('controlCenter.resolveBtn')}
                               </button>
                             )}
                             {inc.status !== 'Closed' && (
@@ -681,7 +685,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                                 onClick={() => void handleUpdateIncident(inc.incidentId, 'Closed')}
                                 className="px-2.5 py-1 font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded cursor-pointer"
                               >
-                                Close
+                                {t('controlCenter.closeBtn')}
                               </button>
                             )}
                           </td>
@@ -700,11 +704,8 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy-900 flex items-center gap-2">
                       <Wrench className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-                      <span>Background Jobs &amp; Operational Automation</span>
+                      <span>{t('controlCenter.jobsTitle')}</span>
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Idempotent background job scheduler with manual retry triggers and execution logs.
-                    </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -713,7 +714,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                       className="px-3.5 py-2 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Run Renewal Check</span>
+                      <span>{t('controlCenter.runRenewalCheck')}</span>
                     </button>
                     <button
                       type="button"
@@ -721,33 +722,33 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                       className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Run Freshness Audit</span>
+                      <span>{t('controlCenter.runFreshnessAudit')}</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse tabular-nums">
+                  <table className="w-full text-start text-xs border-collapse tabular-nums">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-3 pr-4">Job ID</th>
-                        <th className="py-3 pr-4">Job Type</th>
-                        <th className="py-3 pr-4">Status</th>
-                        <th className="py-3 pr-4">Summary</th>
-                        <th className="py-3 text-right">Started At</th>
+                        <th className="py-3 pe-4">Job ID</th>
+                        <th className="py-3 pe-4">Job Type</th>
+                        <th className="py-3 pe-4">Status</th>
+                        <th className="py-3 pe-4">Summary</th>
+                        <th className="py-3 text-end">Started At</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {jobs.map((job: any) => (
                         <tr key={job.jobId} className="hover:bg-slate-50">
-                          <td className="py-3 pr-4 font-mono font-bold text-navy-900">{job.jobId}</td>
-                          <td className="py-3 pr-4 font-mono">{job.jobType}</td>
-                          <td className="py-3 pr-4 font-semibold text-emerald-700 uppercase">
+                          <td className="py-3 pe-4 font-mono font-bold text-navy-900"><bdi>{job.jobId}</bdi></td>
+                          <td className="py-3 pe-4 font-mono"><bdi>{job.jobType}</bdi></td>
+                          <td className="py-3 pe-4 font-semibold text-emerald-700 uppercase">
                             {job.status}
                           </td>
-                          <td className="py-3 pr-4 text-slate-700">{job.summary}</td>
-                          <td className="py-3 text-right font-mono text-slate-500">
-                            {new Date(job.startedAt).toLocaleString()}
+                          <td className="py-3 pe-4 text-slate-700">{job.summary}</td>
+                          <td className="py-3 text-end font-mono text-slate-500">
+                            <bdi>{formatDate(job.startedAt)}</bdi>
                           </td>
                         </tr>
                       ))}
@@ -764,10 +765,10 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy-900 flex items-center gap-2">
                       <Terminal className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-                      <span>Automated Security &amp; Cross-Tenant Test Suite</span>
+                      <span>{t('controlCenter.testSuiteTitle')}</span>
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Verify authentication token validation, RBAC boundaries, webhook HMAC signatures, and financial idempotency.
+                      {t('controlCenter.testSuiteSubtitle')}
                     </p>
                   </div>
                   <button
@@ -776,7 +777,7 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                     className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Run Security &amp; Regression Test Suite</span>
+                    <span>{t('controlCenter.runTestsBtn')}</span>
                   </button>
                 </div>
 
@@ -790,28 +791,28 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                       }`}
                     >
                       <span>
-                        Test Results Summary: {testSuiteResults.passCount} / {testSuiteResults.totalTests} Passed
+                        {testSuiteResults.passCount} / {testSuiteResults.totalTests}
                       </span>
-                      <span>{testSuiteResults.allPassed ? 'ALL TESTS PASSED SUCCESSFULLY' : 'ATTENTION REQUIRED'}</span>
+                      <span>{testSuiteResults.allPassed ? 'PASS' : 'ATTENTION'}</span>
                     </div>
 
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs border-collapse">
+                      <table className="w-full text-start text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="py-2.5 pr-4">Suite</th>
-                            <th className="py-2.5 pr-4">Test Name</th>
-                            <th className="py-2.5 pr-4">Status</th>
-                            <th className="py-2.5 pr-4">Classification</th>
+                            <th className="py-2.5 pe-4">Suite</th>
+                            <th className="py-2.5 pe-4">Test Name</th>
+                            <th className="py-2.5 pe-4">Status</th>
+                            <th className="py-2.5 pe-4">Classification</th>
                             <th className="py-2.5">Message</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {testSuiteResults.results.map((res: any, idx: number) => (
                             <tr key={idx}>
-                              <td className="py-3 pr-4 font-semibold text-navy-900">{res.suiteName}</td>
-                              <td className="py-3 pr-4 font-medium text-slate-900">{res.testName}</td>
-                              <td className="py-3 pr-4">
+                              <td className="py-3 pe-4 font-semibold text-navy-900">{res.suiteName}</td>
+                              <td className="py-3 pe-4 font-medium text-slate-900">{res.testName}</td>
+                              <td className="py-3 pe-4">
                                 {res.passed ? (
                                   <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -821,8 +822,8 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
                                   <span className="font-semibold text-rose-700">FAIL</span>
                                 )}
                               </td>
-                              <td className="py-3 pr-4 font-mono text-[11px] text-slate-600">
-                                {res.classification}
+                              <td className="py-3 pe-4 font-mono text-[11px] text-slate-600">
+                                <bdi>{res.classification}</bdi>
                               </td>
                               <td className="py-3 text-slate-700">{res.message}</td>
                             </tr>
@@ -840,11 +841,8 @@ export function PlatformBusinessControlCenter({ onNavigate }: { onNavigate: (vie
               <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
                 <div>
                   <h2 className="font-display text-lg font-bold text-navy-900">
-                    Enterprise Deployment Readiness Checklist &amp; Configuration Status
+                    {t('controlCenter.checklistTitle')}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Server startup configuration validation and production readiness checklist.
-                  </p>
                 </div>
 
                 {configStatus && (

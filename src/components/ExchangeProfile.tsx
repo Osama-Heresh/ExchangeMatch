@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Calculator,
   Check,
   ChevronDown,
@@ -20,6 +21,7 @@ import {
   getCategoryPluralLabel,
   getExchangeById,
 } from '../data/exchanges';
+import { useI18n } from '../engine/i18n/i18nContext';
 import {
   calculateVenueDataQuality,
   evaluateFieldFreshness,
@@ -49,6 +51,7 @@ export function ExchangeProfile({
   onToggleCompare,
   onLoadPresetCompare,
 }: ExchangeProfileProps) {
+  const { t, isRTL } = useI18n();
   const [showFullLedger, setShowFullLedger] = useState(false);
   const exchange = useMemo(() => getExchangeById(exchangeId), [exchangeId]);
 
@@ -82,22 +85,25 @@ export function ExchangeProfile({
   if (!exchange) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold text-navy-900">Exchange profile not found</h1>
+        <h1 className="font-display text-2xl font-bold text-navy-900">
+          {t('profile.notFoundTitle')}
+        </h1>
         <p className="text-sm text-slate-600">
-          The requested exchange record could not be located in the Phase 1 demonstration dataset.
+          {t('profile.notFoundBody')}
         </p>
         <button
           type="button"
           onClick={() => onNavigate({ page: 'explorer' })}
           className="px-4 py-2.5 text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg cursor-pointer"
         >
-          Return to Explorer
+          {t('profile.returnToExplorer')}
         </button>
       </div>
     );
   }
 
   const isSelected = selectedCompareIds.includes(exchange.id);
+  const BackArrow = isRTL ? ArrowRight : ArrowLeft;
 
   return (
     <div className="bg-slate-50 min-h-[calc(100vh-8rem)] pb-20">
@@ -112,7 +118,7 @@ export function ExchangeProfile({
                 onClick={() => onNavigate({ page: 'explorer' })}
                 className="hover:text-emerald-300 transition-colors cursor-pointer"
               >
-                Explorer
+                {t('profile.explorerBreadcrumb')}
               </button>
               <span aria-hidden="true">/</span>
               <button
@@ -125,7 +131,7 @@ export function ExchangeProfile({
                 {getCategoryPluralLabel(exchange.category)}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-white font-medium">{exchange.name}</span>
+              <span className="text-white font-medium"><bdi>{exchange.name}</bdi></span>
             </nav>
 
             <button
@@ -133,8 +139,8 @@ export function ExchangeProfile({
               onClick={() => onNavigate({ page: 'explorer', initialCategory: exchange.category })}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to Explorer</span>
+              <BackArrow className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('profile.backToExplorer')}</span>
             </button>
           </div>
 
@@ -144,10 +150,11 @@ export function ExchangeProfile({
               <VenueMonogram shortCode={exchange.shortCode} category={exchange.category} size="lg" />
               <div>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                  {exchange.name}
+                  <bdi>{exchange.name}</bdi>
                 </h1>
                 <p className="text-sm text-slate-300 mt-1">
-                  {getCategoryLabel(exchange.category)} · Founded {exchange.foundedYear} · {exchange.hqLocation}
+                  {getCategoryLabel(exchange.category)} · {t('profile.foundedPrefix', { year: exchange.foundedYear })} ·{' '}
+                  <bdi>{exchange.hqLocation}</bdi>
                 </p>
               </div>
             </div>
@@ -165,12 +172,12 @@ export function ExchangeProfile({
                 {isSelected ? (
                   <>
                     <Check className="w-4 h-4" aria-hidden="true" />
-                    <span>Added to Compare</span>
+                    <span>{t('profile.addedToCompare')}</span>
                   </>
                 ) : (
                   <>
                     <GitCompare className="w-4 h-4" aria-hidden="true" />
-                    <span>Add to Compare</span>
+                    <span>{t('profile.addToCompare')}</span>
                   </>
                 )}
               </button>
@@ -181,7 +188,7 @@ export function ExchangeProfile({
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 text-sm font-semibold text-navy-900 bg-white hover:bg-slate-100 rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
-                <span>{exchange.officialDomain}</span>
+                <bdi dir="ltr">{exchange.officialDomain}</bdi>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -204,7 +211,7 @@ export function ExchangeProfile({
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start gap-3.5">
           <Info className="w-5 h-5 text-navy-900 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-sm text-slate-700 space-y-1">
-            <p className="font-semibold text-navy-900">Phase 1 Demonstration Record &amp; Disclosure Note</p>
+            <p className="font-semibold text-navy-900">{t('profile.disclosureHeader')}</p>
             <p className="text-slate-600 leading-relaxed">{exchange.disclosureNote}</p>
           </div>
         </div>
@@ -214,20 +221,22 @@ export function ExchangeProfile({
           <div className="lg:col-span-8 space-y-6">
             <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-4">
               <h2 className="font-display text-xl font-bold text-navy-900">
-                Venue Architecture &amp; Overview
+                {t('profile.overviewHeading')}
               </h2>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
                 {exchange.summary}
               </p>
               <div className="pt-2">
-                <p className="text-xs font-semibold text-slate-500">Primary Market Focus</p>
+                <p className="text-xs font-semibold text-slate-500">
+                  {t('profile.primaryFocusLabel')}
+                </p>
                 <p className="text-sm font-medium text-navy-900 mt-1">{exchange.primaryFocus}</p>
               </div>
             </section>
 
             <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
               <h2 className="font-display text-xl font-bold text-navy-900">
-                Technical Mechanics &amp; Capabilities
+                {t('profile.techHeading')}
               </h2>
               <ul className="space-y-3">
                 {exchange.technicalHighlights.map((item) => (
@@ -245,18 +254,22 @@ export function ExchangeProfile({
 
               <div className="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">Order &amp; Execution Mechanisms</h3>
+                  <h3 className="text-xs font-semibold text-slate-500">
+                    {t('profile.orderMechanismsLabel')}
+                  </h3>
                   <ul className="mt-2 space-y-1.5 text-sm text-navy-900 font-medium">
                     {exchange.orderMechanisms.map((mech) => (
-                      <li key={mech}>{mech}</li>
+                      <li key={mech}><bdi>{mech}</bdi></li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500">API &amp; Developer Interfaces</h3>
+                  <h3 className="text-xs font-semibold text-slate-500">
+                    {t('profile.apiInterfacesLabel')}
+                  </h3>
                   <ul className="mt-2 space-y-1.5 text-sm text-navy-900 font-medium">
                     {exchange.apiAccess.map((api) => (
-                      <li key={api}>{api}</li>
+                      <li key={api}><bdi>{api}</bdi></li>
                     ))}
                   </ul>
                 </div>
@@ -266,37 +279,41 @@ export function ExchangeProfile({
             <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-bold text-navy-900">
-                  Networks &amp; Token Standards
+                  {t('profile.networksHeading')}
                 </h2>
                 <span className="text-xs font-mono text-slate-500 tabular-nums">
-                  {exchange.supportedChains.length} supported networks
+                  {t('profile.supportedNetworksCount', { count: exchange.supportedChains.length })}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500 mb-2.5">Supported Blockchains</h3>
+                  <h3 className="text-xs font-semibold text-slate-500 mb-2.5">
+                    {t('profile.supportedBlockchainsLabel')}
+                  </h3>
                   <div className="grid grid-cols-2 gap-2">
                     {exchange.supportedChains.map((chain) => (
                       <div
                         key={chain}
                         className="px-3 py-2 text-xs font-medium text-navy-900 bg-slate-50 border border-slate-200 rounded-md truncate"
                       >
-                        {chain}
+                        <bdi>{chain}</bdi>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500 mb-2.5">Asset &amp; Token Standards</h3>
+                  <h3 className="text-xs font-semibold text-slate-500 mb-2.5">
+                    {t('profile.assetStandardsLabel')}
+                  </h3>
                   <div className="grid grid-cols-2 gap-2">
                     {exchange.tokenStandards.map((std) => (
                       <div
                         key={std}
                         className="px-3 py-2 text-xs font-mono font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md truncate"
                       >
-                        {std}
+                        <bdi>{std}</bdi>
                       </div>
                     ))}
                   </div>
@@ -310,10 +327,10 @@ export function ExchangeProfile({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
                   <div>
                     <p className="text-xs font-semibold text-emerald-700">
-                      Phase 2.2 · Cost Intelligence
+                      {t('profile.costIntelligenceTag')}
                     </p>
                     <h2 className="font-display text-xl font-bold text-navy-900 mt-0.5">
-                      Listing Cost Overview
+                      {t('profile.costOverviewHeading')}
                     </h2>
                   </div>
                   <button
@@ -324,25 +341,25 @@ export function ExchangeProfile({
                     className="px-4 py-2 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Open in Cost Calculator</span>
+                    <span>{t('profile.openCostCalc')}</span>
                   </button>
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <dt className="text-slate-500">Published Exchange Listing Fee</dt>
+                    <dt className="text-slate-500">{t('profile.publishedListingFee')}</dt>
                     <dd className="font-mono font-semibold text-navy-900 mt-1">
                       {costRecord.components.find((c) => c.id === 'exchange-listing-fee')
                         ?.status === 'Not publicly disclosed'
-                        ? 'Not publicly disclosed — contact the exchange.'
+                        ? t('profile.notPubliclyDisclosedContact')
                         : costRecord.components.find((c) => c.id === 'exchange-listing-fee')
                             ?.status ?? costRecord.overallStatus}
                     </dd>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <dt className="text-slate-500">Verification Status &amp; Confidence</dt>
+                    <dt className="text-slate-500">{t('profile.verificationAndConfidence')}</dt>
                     <dd className="font-semibold text-navy-900 mt-1">
-                      {costRecord.overallStatus} · {costRecord.overallConfidence} confidence
+                      {costRecord.overallStatus} · {costRecord.overallConfidence} {t('profile.confidenceSuffix')}
                     </dd>
                   </div>
                 </dl>
@@ -353,10 +370,11 @@ export function ExchangeProfile({
 
                 <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                   <span>
-                    Source: <strong className="text-navy-900">{costRecord.source.sourceName}</strong>
+                    {t('profile.sourcePrefix')}{' '}
+                    <strong className="text-navy-900">{costRecord.source.sourceName}</strong>
                   </span>
                   <span className="font-mono tabular-nums">
-                    Last verified: {costRecord.lastVerifiedDate}
+                    {t('profile.lastVerifiedPrefix')} {costRecord.lastVerifiedDate}
                   </span>
                 </div>
               </section>
@@ -368,10 +386,10 @@ export function ExchangeProfile({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
                   <div>
                     <p className="text-xs font-semibold text-emerald-700">
-                      Phase 2.2 · Schedule Intelligence
+                      {t('profile.scheduleIntelligenceTag')}
                     </p>
                     <h2 className="font-display text-xl font-bold text-navy-900 mt-0.5">
-                      Listing Timeline Overview
+                      {t('profile.timelineOverviewHeading')}
                     </h2>
                   </div>
                   <button
@@ -382,50 +400,50 @@ export function ExchangeProfile({
                     className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Open in Timeline Intelligence</span>
+                    <span>{t('profile.openTimelineIntelligence')}</span>
                   </button>
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <dt className="text-slate-500">Published Application Timeline</dt>
+                    <dt className="text-slate-500">{t('profile.publishedAppTimeline')}</dt>
                     <dd className="font-mono font-semibold text-navy-900 mt-1">
                       {timelineRecord.stages.some((s) => s.owner === 'exchange' && s.isApplicable)
                         ? exchange.processingTime
-                        : 'No centralized application review (self-service)'}
+                        : t('profile.noCentralReview')}
                     </dd>
                   </div>
                   <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <dt className="text-slate-500">Overall Disclosure &amp; Confidence</dt>
+                    <dt className="text-slate-500">{t('profile.overallDisclosureConfidence')}</dt>
                     <dd className="font-semibold text-navy-900 mt-1">
-                      {timelineRecord.overallStatus} · {timelineRecord.overallConfidence} confidence
+                      {timelineRecord.overallStatus} · {timelineRecord.overallConfidence} {t('profile.confidenceSuffix')}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                   <div className="p-3 rounded-lg border border-slate-200">
-                    <p className="text-slate-500">Review Duration</p>
+                    <p className="text-slate-500">{t('profile.reviewDurationLabel')}</p>
                     <p className="font-mono text-navy-900 font-medium mt-1">
                       {timelineRecord.stages.find((s) => s.id === 'due-diligence')?.isApplicable
                         ? timelineRecord.stages.find((s) => s.id === 'due-diligence')
-                            ?.verificationStatus ?? 'Unknown / not disclosed'
-                        : 'Not applicable (permissionless)'}
+                            ?.verificationStatus ?? t('profile.unknownNotDisclosed')
+                        : t('profile.notApplicablePermissionless')}
                     </p>
                   </div>
                   <div className="p-3 rounded-lg border border-slate-200">
-                    <p className="text-slate-500">Technical Integration</p>
+                    <p className="text-slate-500">{t('profile.techIntegrationLabel')}</p>
                     <p className="font-mono text-navy-900 font-medium mt-1">
                       {timelineRecord.stages.find((s) => s.id === 'technical-integration')
-                        ?.verificationStatus ?? 'Unknown / not disclosed'}
+                        ?.verificationStatus ?? t('profile.unknownNotDisclosed')}
                     </p>
                   </div>
                   <div className="p-3 rounded-lg border border-slate-200">
-                    <p className="text-slate-500">Application to Trading</p>
+                    <p className="text-slate-500">{t('profile.appToTradingLabel')}</p>
                     <p className="font-mono text-navy-900 font-medium mt-1">
                       {timelineRecord.stages.some((s) => s.owner === 'exchange' && s.isApplicable)
-                        ? 'Depends on undisclosed review'
-                        : 'Controlled by project readiness'}
+                        ? t('profile.dependsOnReview')
+                        : t('profile.controlledByProject')}
                     </p>
                   </div>
                 </div>
@@ -436,10 +454,11 @@ export function ExchangeProfile({
 
                 <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
                   <span>
-                    Source: <strong className="text-navy-900">{timelineRecord.source.sourceName}</strong>
+                    {t('profile.sourcePrefix')}{' '}
+                    <strong className="text-navy-900">{timelineRecord.source.sourceName}</strong>
                   </span>
                   <span className="font-mono tabular-nums">
-                    Last verified: {timelineRecord.lastVerifiedDate}
+                    {t('profile.lastVerifiedPrefix')} {timelineRecord.lastVerifiedDate}
                   </span>
                 </div>
               </section>
@@ -451,10 +470,10 @@ export function ExchangeProfile({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
                   <div>
                     <p className="text-xs font-semibold text-emerald-700">
-                      Phase 2.3 · Data Quality &amp; Verification Provenance
+                      {t('profile.provenanceTag')}
                     </p>
-                    <h2 className="font-display text-xl font-bold text-navy-900 mt-0.5">
-                      Data Quality Score: {qualityAssessment.overallScore}/100
+                    <h2 className="font-display text-xl font-bold text-navy-900 mt-0.5 tabular-nums">
+                      {t('profile.dataQualityScoreHeading', { score: qualityAssessment.overallScore })}
                     </h2>
                   </div>
                   <button
@@ -464,8 +483,8 @@ export function ExchangeProfile({
                   >
                     <span>
                       {showFullLedger
-                        ? 'Hide Full Provenance Ledger'
-                        : `Inspect All ${venueFields.length} Audited Fields`}
+                        ? t('profile.hideFullLedger')
+                        : t('profile.inspectAllFields', { count: venueFields.length })}
                     </span>
                     {showFullLedger ? (
                       <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -481,25 +500,25 @@ export function ExchangeProfile({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-slate-500 block">Source Authority (30%)</span>
+                    <span className="text-slate-500 block">{t('profile.sourceAuthorityPct')}</span>
                     <span className="font-mono font-bold text-navy-900 mt-0.5 block">
                       {qualityAssessment.sourceAuthorityScore}%
                     </span>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-slate-500 block">Coverage (30%)</span>
+                    <span className="text-slate-500 block">{t('profile.coveragePct')}</span>
                     <span className="font-mono font-bold text-navy-900 mt-0.5 block">
                       {qualityAssessment.verificationCoverageScore}%
                     </span>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-slate-500 block">Freshness (20%)</span>
+                    <span className="text-slate-500 block">{t('profile.freshnessPct')}</span>
                     <span className="font-mono font-bold text-navy-900 mt-0.5 block">
                       {qualityAssessment.freshnessScore}%
                     </span>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <span className="text-slate-500 block">Traceability (20%)</span>
+                    <span className="text-slate-500 block">{t('profile.traceabilityPct')}</span>
                     <span className="font-mono font-bold text-navy-900 mt-0.5 block">
                       {qualityAssessment.completenessTraceabilityScore}%
                     </span>
@@ -509,7 +528,7 @@ export function ExchangeProfile({
                 {/* Per-Category Verification Coverage */}
                 <div className="space-y-2.5 pt-2">
                   <h3 className="text-xs font-semibold text-slate-600">
-                    Verification Coverage by Category
+                    {t('profile.coverageByCategory')}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs tabular-nums">
                     {qualityAssessment.categoryBreakdown.map((cat) => (
@@ -517,11 +536,14 @@ export function ExchangeProfile({
                         key={cat.category}
                         className="p-3 rounded-lg border border-slate-200 space-y-1.5"
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-navy-900">{cat.category}</span>
                           <span className="font-mono text-slate-600">
-                            {cat.verifiedCount} verified · {cat.publiclyReportedCount} reported ·{' '}
-                            {cat.applicableFields} applicable
+                            {t('profile.provenanceCountSummary', {
+                              verified: cat.verifiedCount,
+                              reported: cat.publiclyReportedCount,
+                              applicable: cat.applicableFields,
+                            })}
                           </span>
                         </div>
                         <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -572,28 +594,28 @@ export function ExchangeProfile({
           <aside className="lg:col-span-4 space-y-6">
             <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <h2 className="font-display text-lg font-bold text-navy-900 pb-3 border-b border-slate-200">
-                Listing &amp; Compliance Disclosures
+                {t('profile.disclosuresSidebarTitle')}
               </h2>
               <dl className="divide-y divide-slate-100 text-sm">
                 {(
                   [
                     {
-                      label: 'Listing Fee',
+                      label: t('compare.attrListingFee'),
                       val: exchange.listingFee,
                       key: 'listingFees',
                     },
                     {
-                      label: 'Application Status',
+                      label: t('profile.applicationStatusLabel'),
                       val: exchange.acceptanceStatus,
                       key: 'applicationAvailability',
                     },
                     {
-                      label: 'Processing Time',
+                      label: t('compare.attrProcessingTime'),
                       val: exchange.processingTime,
                       key: 'publishedProcessingTime',
                     },
                     {
-                      label: 'Regulatory Status',
+                      label: t('compare.attrRegulatoryStatus'),
                       val: exchange.regulatoryStatus,
                       key: 'regulatoryRegistrations',
                     },
@@ -615,7 +637,7 @@ export function ExchangeProfile({
                             compact
                           />
                         ) : (
-                          <dd className="font-mono text-xs font-medium text-slate-700 text-right">
+                          <dd className="font-mono text-xs font-medium text-slate-700 text-end">
                             {item.val}
                           </dd>
                         )}
@@ -628,28 +650,28 @@ export function ExchangeProfile({
 
             <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <h2 className="font-display text-lg font-bold text-navy-900 pb-3 border-b border-slate-200">
-                Operational Specifications
+                {t('profile.operationalSpecsTitle')}
               </h2>
               <dl className="divide-y divide-slate-100 text-sm">
                 <div className="py-3 first:pt-0">
-                  <dt className="text-xs text-slate-500">Custody Architecture</dt>
+                  <dt className="text-xs text-slate-500">{t('profile.custodyArchLabel')}</dt>
                   <dd className="font-medium text-navy-900 mt-0.5">{exchange.custodyModel}</dd>
                 </div>
                 <div className="py-3">
-                  <dt className="text-xs text-slate-500">Settlement Layer</dt>
+                  <dt className="text-xs text-slate-500">{t('profile.settlementLayerLabel')}</dt>
                   <dd className="font-medium text-navy-900 mt-0.5">{exchange.settlementLayer}</dd>
                 </div>
                 <div className="py-3">
-                  <dt className="text-xs text-slate-500">Fiat Support</dt>
+                  <dt className="text-xs text-slate-500">{t('profile.fiatSupportLabel')}</dt>
                   <dd className="font-medium text-navy-900 mt-0.5">{exchange.fiatSupport}</dd>
                 </div>
                 <div className="py-3">
-                  <dt className="text-xs text-slate-500">KYC / Access Model</dt>
+                  <dt className="text-xs text-slate-500">{t('profile.kycAccessLabel')}</dt>
                   <dd className="font-medium text-navy-900 mt-0.5">{exchange.kycModel}</dd>
                 </div>
                 <div className="py-3 last:pb-0">
-                  <dt className="text-xs text-slate-500">Headquarters / Origin</dt>
-                  <dd className="font-medium text-navy-900 mt-0.5">{exchange.hqLocation}</dd>
+                  <dt className="text-xs text-slate-500">{t('profile.hqOriginLabel')}</dt>
+                  <dd className="font-medium text-navy-900 mt-0.5"><bdi>{exchange.hqLocation}</bdi></dd>
                 </div>
               </dl>
             </div>
@@ -661,10 +683,15 @@ export function ExchangeProfile({
           <section className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h2 className="font-display text-lg font-bold text-navy-900">
-                Compare {exchange.name} with peer {exchange.category} venues
+                {t('profile.peerCompareHeading', {
+                  name: exchange.name,
+                  category: exchange.category,
+                })}
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Benchmark directly alongside {peerExchanges.map((p) => p.name).join(', ')} in the side-by-side matrix.
+                {t('profile.peerCompareDesc', {
+                  peers: peerExchanges.map((p) => p.name).join(', '),
+                })}
               </p>
             </div>
             <button
@@ -675,7 +702,7 @@ export function ExchangeProfile({
               className="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <GitCompare className="w-4 h-4" aria-hidden="true" />
-              <span>Compare {1 + peerExchanges.length} Venues</span>
+              <span>{t('profile.compareCountVenues', { count: 1 + peerExchanges.length })}</span>
             </button>
           </section>
         )}

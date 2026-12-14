@@ -573,7 +573,10 @@ export function ExchangeExplorer({
                                 <bdi>{ex.name}</bdi>
                               </button>
                               <p className="text-xs text-slate-500 mt-0.5">
-                                {getCategoryLabel(ex.category)} · Founded {formatNumber(ex.foundedYear)}
+                                {getCategoryLabel(ex.category)} · {t('profile.founded')}{' '}
+                                {typeof ex.foundedYear === 'number'
+                                  ? formatNumber(ex.foundedYear, { useGrouping: false })
+                                  : t('common.notDisclosed')}
                               </p>
                             </div>
                           </div>
@@ -734,7 +737,10 @@ export function ExchangeExplorer({
                                     <bdi>{ex.name}</bdi>
                                   </button>
                                   <div className="text-xs text-slate-500 tabular-nums">
-                                    Founded {formatNumber(ex.foundedYear)}
+                                    {t('profile.founded')}{' '}
+                                    {typeof ex.foundedYear === 'number'
+                                      ? formatNumber(ex.foundedYear, { useGrouping: false })
+                                      : t('common.notDisclosed')}
                                   </div>
                                 </div>
                               </div>

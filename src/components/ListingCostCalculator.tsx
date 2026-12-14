@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Download,
   Info,
   RotateCcw,
@@ -25,6 +26,7 @@ import {
 } from '../types/intelligence';
 import { PersistedVerificationDataset } from '../types/verification';
 import { getEffectiveField } from '../engine/verificationEngine';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { AiCostTimelinePanel } from './AiCostTimelinePanel';
 import { VenueMonogram } from './VenueMonogram';
 import { VerificationIndicator } from './VerificationIndicator';
@@ -41,29 +43,6 @@ interface ListingCostCalculatorProps {
   onNavigate: (view: AppView) => void;
 }
 
-const GROUP_META: Record<
-  CostClassificationGroup,
-  { title: string; subtitle: string }
-> = {
-  mandatory: {
-    title: '01. Mandatory or Venue-Required Expenses',
-    subtitle: 'Direct listing application fees and required venue integration items.',
-  },
-  recommended: {
-    title: '02. Recommended Preparation Expenses',
-    subtitle: 'Security audits, legal/regulatory opinions, and documentation.',
-  },
-  optional: {
-    title: '03. Optional Launch & Marketing Expenses',
-    subtitle: 'Campaigns, communications, and operational contingency.',
-  },
-  capital: {
-    title: '04. Capital Requirements (Liquidity & Market-Making)',
-    subtitle:
-      'Asset capital allocated to trading liquidity or market-making—distinct from sunk fees and subject to market risk.',
-  },
-};
-
 export function ListingCostCalculator({
   costInput,
   assessment,
@@ -75,8 +54,33 @@ export function ListingCostCalculator({
   onResetCalculator,
   onNavigate,
 }: ListingCostCalculatorProps) {
+  const { t, isRTL } = useI18n();
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | VenueCategory>('ALL');
   const [addCompareId, setAddCompareId] = useState('');
+
+  const groupMeta = useMemo<
+    Record<CostClassificationGroup, { title: string; subtitle: string }>
+  >(
+    () => ({
+      mandatory: {
+        title: t('intelligence.costGroupMandatory'),
+        subtitle: t('intelligence.costGroupMandatorySub'),
+      },
+      recommended: {
+        title: t('intelligence.costGroupRecommended'),
+        subtitle: t('intelligence.costGroupRecommendedSub'),
+      },
+      optional: {
+        title: t('intelligence.costGroupOptional'),
+        subtitle: t('intelligence.costGroupOptionalSub'),
+      },
+      capital: {
+        title: t('intelligence.costGroupCapital'),
+        subtitle: t('intelligence.costGroupCapitalSub'),
+      },
+    }),
+    [t]
+  );
 
   const filteredExchanges = useMemo(() => {
     if (categoryFilter === 'ALL') return EXCHANGES;
@@ -178,10 +182,10 @@ export function ListingCostCalculator({
     ];
     return order.map((grp) => ({
       group: grp,
-      meta: GROUP_META[grp],
+      meta: groupMeta[grp],
       items: result.components.filter((c) => c.group === grp),
     }));
-  }, [result.components]);
+  }, [result.components, groupMeta]);
 
   return (
     <div className="bg-surface-canvas min-h-[calc(100vh-8rem)] pb-20">
@@ -190,7 +194,7 @@ export function ListingCostCalculator({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-semibold text-emerald-400">
-              Phase 2.2 · Listing Cost Intelligence (USD)
+              {t('intelligence.costBannerTag')}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {hasCompletedAssessment && (
@@ -199,8 +203,12 @@ export function ListingCostCalculator({
                   onClick={() => onNavigate({ page: 'find-exchange' })}
                   className="text-xs font-semibold text-emerald-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Return to Matching Results</span>
+                  {isRTL ? (
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>{t('intelligence.returnToMatchingBtn')}</span>
                 </button>
               )}
               <button
@@ -209,7 +217,7 @@ export function ListingCostCalculator({
                 className="text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset Calculator</span>
+                <span>{t('intelligence.resetCalculatorBtn')}</span>
               </button>
             </div>
           </div>
@@ -217,10 +225,10 @@ export function ListingCostCalculator({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                Listing Cost Calculator
+                {t('intelligence.costCalculatorTitle')}
               </h1>
               <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
-                Model mandatory venue expenses, preparation services, and separate liquidity capital requirements without inventing undisclosed exchange fees.
+                {t('intelligence.costSubtitle')}
               </p>
             </div>
 
@@ -232,7 +240,7 @@ export function ListingCostCalculator({
                 }
                 className="px-4 py-2 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-700 border border-navy-700 rounded-lg whitespace-nowrap cursor-pointer"
               >
-                View Timeline for {exchange.name}
+                {t('intelligence.viewTimelineForVenue', { name: exchange.name })}
               </button>
               <button
                 type="button"
@@ -241,7 +249,7 @@ export function ListingCostCalculator({
                 }
                 className="px-4 py-2 text-xs font-semibold text-navy-900 bg-white hover:bg-slate-100 rounded-lg whitespace-nowrap cursor-pointer"
               >
-                Open Venue Profile
+                {t('intelligence.openVenueProfileBtn')}
               </button>
             </div>
           </div>
@@ -256,15 +264,17 @@ export function ListingCostCalculator({
           <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h2 className="font-display text-base font-bold text-navy-900">
-                Scenario Configuration
+                {t('intelligence.scenarioConfigTitle')}
               </h2>
-              <span className="text-xs font-mono text-slate-500">Currency: USD</span>
+              <span className="text-xs font-mono text-slate-500">
+                {t('intelligence.currencyUsdLabel')}
+              </span>
             </div>
 
             {/* Venue Type Filter */}
             <div className="space-y-2">
               <span className="text-xs font-semibold text-slate-700 block">
-                Filter Venue Type
+                {t('intelligence.filterVenueTypeLabel')}
               </span>
               <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
                 {(['ALL', 'CEX', 'DEX', 'NFT'] as const).map((cat) => (
@@ -287,7 +297,7 @@ export function ListingCostCalculator({
             {/* Exchange Selector */}
             <div className="space-y-1.5">
               <label htmlFor="cost-exchange-select" className="block text-xs font-semibold text-navy-900">
-                Selected Exchange / Marketplace
+                {t('intelligence.selectedExchangeLabel')}
               </label>
               <select
                 id="cost-exchange-select"
@@ -322,24 +332,24 @@ export function ListingCostCalculator({
                   />
                   <div className="text-xs">
                     <span className="font-semibold text-navy-900 block">
-                      Apply Project Assessment ({assessment.projectName})
+                      {t('intelligence.useAssessmentLabel', { name: assessment.projectName })}
                     </span>
                     <span className="text-slate-600">
-                      Stage: {getStageLabel(assessment.developmentStage)} · Budget:{' '}
-                      {getBudgetRangeLabel(assessment.budgetRange)}
+                      {getStageLabel(assessment.developmentStage)} ·{' '}
+                      <bdi>{getBudgetRangeLabel(assessment.budgetRange)}</bdi>
                     </span>
                   </div>
                 </label>
               </div>
             ) : (
               <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
-                <p>No active Project Assessment found in this session.</p>
+                <p>{t('intelligence.noAssessmentFound')}</p>
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: 'find-exchange' })}
                   className="font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
                 >
-                  Run Find My Exchange Assessment →
+                  {t('intelligence.runAssessmentLink')} {isRTL ? '←' : '→'}
                 </button>
               </div>
             )}
@@ -347,7 +357,7 @@ export function ListingCostCalculator({
             {/* Custom Budget USD */}
             <div className="space-y-1.5">
               <label htmlFor="custom-budget-usd" className="block text-xs font-semibold text-navy-900">
-                Available Launch Budget (USD Override)
+                {t('intelligence.customBudgetLabel')}
               </label>
               <input
                 id="custom-budget-usd"
@@ -364,8 +374,8 @@ export function ListingCostCalculator({
                 }}
                 placeholder={
                   result.budgetAvailableUsd !== null
-                    ? `Using assessment (${formatUsd(result.budgetAvailableUsd)})`
-                    : 'Enter total USD budget (optional)'
+                    ? formatUsd(result.budgetAvailableUsd)
+                    : 'USD'
                 }
                 className="w-full h-10 px-3 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg text-navy-900 focus:outline-none focus:bg-white focus:border-emerald-600"
               />
@@ -387,10 +397,10 @@ export function ListingCostCalculator({
                 />
                 <div className="text-xs">
                   <span className="font-semibold text-navy-900 block">
-                    Include Illustrative Third-Party Prep Estimates
+                    {t('intelligence.includePrepLabel')}
                   </span>
                   <span className="text-amber-900 leading-relaxed block mt-0.5">
-                    Adds clearly labeled illustrative market ranges for audits, legal, and liquidity planning. Never invents exchange listing fees.
+                    {t('intelligence.includePrepSub')}
                   </span>
                 </div>
               </label>
@@ -399,7 +409,7 @@ export function ListingCostCalculator({
             {/* Launch Requirements Checklist */}
             <div className="space-y-2 pt-3 border-t border-slate-200">
               <h3 className="text-xs font-semibold text-navy-900">
-                Launch Scope &amp; Requirements
+                {t('intelligence.launchScopeHeading')}
               </h3>
               <div className="grid grid-cols-1 gap-1.5 text-xs">
                 {(
@@ -452,22 +462,25 @@ export function ListingCostCalculator({
                   />
                   <div>
                     <h2 className="font-display text-xl font-bold text-navy-900">
-                      {exchange.name}
+                      <bdi>{exchange.name}</bdi>
                     </h2>
                     <p className="text-xs text-slate-600 mt-0.5">
-                      {getCategoryLabel(exchange.category)} · {exchange.custodyModel} · Data status:{' '}
+                      {getCategoryLabel(exchange.category)} · {exchange.custodyModel} · {t('intelligence.dataStatusLabel')}{' '}
                       <span className="font-semibold text-navy-900">
                         {result.dataAvailabilityLabel}
                       </span>
                     </p>
                   </div>
                 </div>
-                <div className="text-left sm:text-right text-xs text-slate-500 space-y-1.5">
-                  <p>Confidence: <strong className="text-navy-900">{result.confidence}</strong></p>
+                <div className="text-start sm:text-end text-xs text-slate-500 space-y-1.5">
+                  <p>
+                    {t('intelligence.confidenceLabel')}{' '}
+                    <strong className="text-navy-900">{result.confidence}</strong>
+                  </p>
                   {feeProvenance && (
                     <div className="flex sm:justify-end">
                       <VerificationIndicator
-                        label="Listing Fee Provenance"
+                        label={t('compare.listingFeeProvenance')}
                         field={feeProvenance.field}
                         freshness={feeProvenance.freshness}
                         compact
@@ -486,46 +499,46 @@ export function ListingCostCalculator({
               {/* Primary Output KPIs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Estimated Expenses (Min–Max)</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.estimatedExpensesKpi')}</p>
                   <p className="font-display text-lg font-bold text-navy-900 tabular-nums mt-1">
-                    {result.hasSufficientExpenseData
-                      ? formatUsdRange(result.minEstimatedExpense, result.maxEstimatedExpense)
-                      : 'Insufficient data'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Excludes liquidity capital &amp; unknown fees
+                    <bdi>
+                      {result.hasSufficientExpenseData
+                        ? formatUsdRange(result.minEstimatedExpense, result.maxEstimatedExpense)
+                        : t('intelligence.insufficientData')}
+                    </bdi>
                   </p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Expected Planning Budget</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.expectedBudgetKpi')}</p>
                   <p className="font-display text-lg font-bold text-navy-900 tabular-nums mt-1">
-                    {result.expectedPlanningExpense !== null
-                      ? formatUsd(result.expectedPlanningExpense)
-                      : 'Incomplete'}
+                    <bdi>
+                      {result.expectedPlanningExpense !== null
+                        ? formatUsd(result.expectedPlanningExpense)
+                        : t('intelligence.incompleteData')}
+                    </bdi>
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                    {result.unknownExpenseCount} undisclosed item(s)
+                    {result.unknownExpenseCount} {t('intelligence.undisclosedItemsLabel')}
                   </p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Capital Required (Asset Risk)</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.capitalRequiredKpi')}</p>
                   <p className="font-display text-lg font-bold text-emerald-700 tabular-nums mt-1">
-                    {result.capitalRequirements.minCapital !== null
-                      ? formatUsdRange(
-                          result.capitalRequirements.minCapital,
-                          result.capitalRequirements.maxCapital
-                        )
-                      : 'Undisclosed / N/A'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Liquidity &amp; market-making funds
+                    <bdi>
+                      {result.capitalRequirements.minCapital !== null
+                        ? formatUsdRange(
+                            result.capitalRequirements.minCapital,
+                            result.capitalRequirements.maxCapital
+                          )
+                        : t('intelligence.undisclosedNa')}
+                    </bdi>
                   </p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Budget Remaining / Shortfall</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.budgetRemainingKpi')}</p>
                   <p
                     className={`font-display text-lg font-bold tabular-nums mt-1 ${
                       result.budgetRemainingMin !== null && result.budgetRemainingMin < 0
@@ -533,9 +546,11 @@ export function ListingCostCalculator({
                         : 'text-navy-900'
                     }`}
                   >
-                    {result.budgetRemainingMin !== null && result.budgetRemainingMax !== null
-                      ? formatUsdRange(result.budgetRemainingMin, result.budgetRemainingMax)
-                      : 'N/A'}
+                    <bdi>
+                      {result.budgetRemainingMin !== null && result.budgetRemainingMax !== null
+                        ? formatUsdRange(result.budgetRemainingMin, result.budgetRemainingMax)
+                        : t('common.notAvailable')}
+                    </bdi>
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5 truncate" title={result.budgetComparisonLabel}>
                     {result.budgetComparisonLabel}
@@ -546,27 +561,27 @@ export function ListingCostCalculator({
               {/* Subtotal Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-slate-100 text-xs tabular-nums">
                 <div>
-                  <span className="text-slate-500 block">Verified Official Subtotal</span>
+                  <span className="text-slate-500 block">{t('intelligence.verifiedSubtotalLabel')}</span>
                   <span className="font-mono font-semibold text-navy-900">
-                    {formatUsdRange(result.verifiedSubtotal.min, result.verifiedSubtotal.max)}
+                    <bdi>{formatUsdRange(result.verifiedSubtotal.min, result.verifiedSubtotal.max)}</bdi>
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Third-Party Estimated Subtotal</span>
+                  <span className="text-slate-500 block">{t('intelligence.estimatedSubtotalLabel')}</span>
                   <span className="font-mono font-semibold text-navy-900">
-                    {formatUsdRange(result.estimatedSubtotal.min, result.estimatedSubtotal.max)}
+                    <bdi>{formatUsdRange(result.estimatedSubtotal.min, result.estimatedSubtotal.max)}</bdi>
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">User-Entered Subtotal</span>
+                  <span className="text-slate-500 block">{t('intelligence.userEnteredSubtotalLabel')}</span>
                   <span className="font-mono font-semibold text-emerald-700">
-                    {formatUsdRange(result.userEnteredSubtotal.min, result.userEnteredSubtotal.max)}
+                    <bdi>{formatUsdRange(result.userEnteredSubtotal.min, result.userEnteredSubtotal.max)}</bdi>
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Undisclosed Expense Items</span>
+                  <span className="text-slate-500 block">{t('intelligence.undisclosedItemsLabel')}</span>
                   <span className="font-mono font-semibold text-amber-800">
-                    {result.unknownExpenseCount} item(s)
+                    {result.unknownExpenseCount}
                   </span>
                 </div>
               </div>
@@ -583,7 +598,8 @@ export function ListingCostCalculator({
             <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-start gap-3 text-xs text-slate-700">
               <Info className="w-4 h-4 text-navy-900 shrink-0 mt-0.5" aria-hidden="true" />
               <p>
-                <strong>Capital vs. Fee Separation:</strong> Funds allocated to initial trading liquidity or market-making inventory remain assets subject to market and impermanent-loss risk, and are accounted for separately from non-recoverable listing and preparation expenses.
+                <strong>{t('intelligence.capitalVsFeeTitle')}</strong>{' '}
+                {t('intelligence.capitalVsFeeBody')}
               </p>
             </div>
 
@@ -622,17 +638,19 @@ export function ListingCostCalculator({
                               {item.notes}
                             </p>
                             <p className="text-[11px] font-mono text-slate-400">
-                              Source: {item.source.sourceName} · Confidence: {item.confidence}
+                              <bdi>{item.source.sourceName}</bdi> · {item.confidence}
                             </p>
                           </div>
 
                           <div className="md:col-span-3 text-xs tabular-nums">
-                            <span className="text-slate-500 block">Calculated Range</span>
+                            <span className="text-slate-500 block">{t('intelligence.calculatedRange')}</span>
                             {!item.isApplicable ? (
-                              <span className="font-mono text-slate-500">Not applicable</span>
+                              <span className="font-mono text-slate-500">
+                                {t('intelligence.notApplicable')}
+                              </span>
                             ) : item.effectiveMin !== null && item.effectiveMax !== null ? (
                               <span className="font-mono font-semibold text-navy-900">
-                                {formatUsdRange(item.effectiveMin, item.effectiveMax)}
+                                <bdi>{formatUsdRange(item.effectiveMin, item.effectiveMax)}</bdi>
                               </span>
                             ) : (
                               <span className="font-mono text-amber-800">
@@ -649,7 +667,7 @@ export function ListingCostCalculator({
                                     htmlFor={`min-${item.id}`}
                                     className="block text-[10px] font-medium text-slate-500 mb-0.5"
                                   >
-                                    Your Min ($)
+                                    {t('intelligence.yourMin')}
                                   </label>
                                   <input
                                     id={`min-${item.id}`}
@@ -669,7 +687,7 @@ export function ListingCostCalculator({
                                     htmlFor={`max-${item.id}`}
                                     className="block text-[10px] font-medium text-slate-500 mb-0.5"
                                   >
-                                    Your Max ($)
+                                    {t('intelligence.yourMax')}
                                   </label>
                                   <input
                                     id={`max-${item.id}`}
@@ -687,10 +705,12 @@ export function ListingCostCalculator({
                               </div>
                             ) : item.isCoveredSeparately ? (
                               <span className="text-xs font-semibold text-emerald-700">
-                                Covered separately
+                                {t('intelligence.coveredSeparately')}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400">Excluded from scope</span>
+                              <span className="text-xs text-slate-400">
+                                {t('intelligence.excludedFromScope')}
+                              </span>
                             )}
                           </div>
                         </div>
@@ -719,11 +739,8 @@ export function ListingCostCalculator({
           <div className="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-bold text-navy-900">
-                Multi-Venue Cost Comparison ({comparisonRows.length} venues)
+                {t('intelligence.multiCostTitle', { count: comparisonRows.length })}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Compare cost structure, undisclosed fee counts, and liquidity capital requirements across CEX, DEX, and NFT venues.
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -740,7 +757,7 @@ export function ListingCostCalculator({
                   }}
                   className="h-9 px-3 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg text-navy-900 cursor-pointer"
                 >
-                  <option value="">+ Add venue to compare</option>
+                  <option value="">{t('compare.addVenuePlaceholder')}</option>
                   {EXCHANGES.filter(
                     (ex) => !comparisonRows.some((r) => r.exchangeId === ex.id)
                   ).map((ex) => (
@@ -757,54 +774,58 @@ export function ListingCostCalculator({
                 className="h-9 px-4 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Export Cost CSV</span>
+                <span>{t('intelligence.exportCostCsvBtn')}</span>
               </button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-start border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                  <th className="py-3.5 px-6">Exchange</th>
-                  <th className="py-3.5 px-4">Type</th>
-                  <th className="py-3.5 px-4">Cost Data Availability</th>
-                  <th className="py-3.5 px-4">Known / Est. Expenses</th>
-                  <th className="py-3.5 px-4">Undisclosed Items</th>
-                  <th className="py-3.5 px-4">Liquidity Capital</th>
-                  <th className="py-3.5 px-6 text-right">Action</th>
+                  <th className="py-3.5 px-6">{t('intelligence.thExchange')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thType')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thCostAvailability')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thKnownExpenses')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thUndisclosedItems')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thLiquidityCapital')}</th>
+                  <th className="py-3.5 px-6 text-end">{t('intelligence.thAction')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 tabular-nums">
                 {comparisonRows.map((row) => (
                   <tr key={row.exchangeId} className="hover:bg-slate-50">
                     <td className="py-3.5 px-6 font-display font-semibold text-navy-900">
-                      {row.exchangeName}
+                      <bdi>{row.exchangeName}</bdi>
                     </td>
                     <td className="py-3.5 px-4 font-mono">{row.category}</td>
                     <td className="py-3.5 px-4 text-slate-700">
                       {row.result.dataAvailabilityLabel}
                     </td>
                     <td className="py-3.5 px-4 font-mono font-semibold text-navy-900">
-                      {row.result.hasSufficientExpenseData
-                        ? formatUsdRange(
-                            row.result.minEstimatedExpense,
-                            row.result.maxEstimatedExpense
-                          )
-                        : 'Insufficient data'}
+                      <bdi>
+                        {row.result.hasSufficientExpenseData
+                          ? formatUsdRange(
+                              row.result.minEstimatedExpense,
+                              row.result.maxEstimatedExpense
+                            )
+                          : t('intelligence.insufficientData')}
+                      </bdi>
                     </td>
                     <td className="py-3.5 px-4 font-mono text-amber-800">
                       {row.result.unknownExpenseCount}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-emerald-700">
-                      {row.result.capitalRequirements.minCapital !== null
-                        ? formatUsdRange(
-                            row.result.capitalRequirements.minCapital,
-                            row.result.capitalRequirements.maxCapital
-                          )
-                        : 'Undisclosed / N/A'}
+                      <bdi>
+                        {row.result.capitalRequirements.minCapital !== null
+                          ? formatUsdRange(
+                              row.result.capitalRequirements.minCapital,
+                              row.result.capitalRequirements.maxCapital
+                            )
+                          : t('intelligence.undisclosedNa')}
+                      </bdi>
                     </td>
-                    <td className="py-3.5 px-6 text-right">
+                    <td className="py-3.5 px-6 text-end">
                       <button
                         type="button"
                         onClick={() =>
@@ -812,7 +833,7 @@ export function ListingCostCalculator({
                         }
                         className="font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
                       >
-                        Inspect
+                        {t('intelligence.inspectBtn')}
                       </button>
                     </td>
                   </tr>
@@ -823,9 +844,7 @@ export function ListingCostCalculator({
 
           <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2 text-xs text-slate-500">
             <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-            <span>
-              Undisclosed exchange fees are never treated as $0. Paid placement never influences cost calculations.
-            </span>
+            <span>{t('intelligence.nonRefundableNotice')}</span>
           </div>
         </section>
       </div>

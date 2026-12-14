@@ -11,6 +11,7 @@ import type {
   TimelineCalculationResult,
 } from '../types/intelligence';
 import type { PersistedVerificationDataset } from '../types/verification';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { AiBadgeNotice } from './AiBadgeNotice';
 
 interface AiCostTimelinePanelProps {
@@ -52,6 +53,7 @@ export function AiCostTimelinePanel({
   timelineInput,
   timelineResult,
 }: AiCostTimelinePanelProps) {
+  const { t } = useI18n();
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -103,15 +105,12 @@ export function AiCostTimelinePanel({
           <p className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>
-              AI {focus === 'cost' ? 'Cost Structure' : 'Critical-Path Timeline'} Interpreter
+              {focus === 'cost' ? t('ai.costInterpreterTag') : t('ai.timelineInterpreterTag')}
             </span>
           </p>
           <h2 className="font-display text-lg font-bold text-navy-900 mt-0.5">
-            Ask Gemini About {exchangeName} {focus === 'cost' ? 'Costs' : 'Timelines'}
+            <bdi>{exchangeName}</bdi>
           </h2>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Strictly separates verified venue facts, third-party/user estimates, illustrative benchmarks, and undisclosed figures.
-          </p>
         </div>
       </div>
 
@@ -145,11 +144,7 @@ export function AiCostTimelinePanel({
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder={
-            focus === 'cost'
-              ? 'Ask about fee breakdowns, liquidity capital, or savings...'
-              : 'Ask about critical-path delays, parallel stages, or preparation timing...'
-          }
+          placeholder={t('ai.askPlaceholder')}
           className="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg text-navy-900 focus:outline-none focus:border-emerald-600"
         />
         <button
@@ -160,12 +155,12 @@ export function AiCostTimelinePanel({
           {loading ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-              <span>Explaining...</span>
+              <span>{t('ai.explainingOutputBtn')}</span>
             </>
           ) : (
             <>
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Explain Output</span>
+              <span>{t('ai.explainOutputBtn')}</span>
             </>
           )}
         </button>
@@ -183,7 +178,7 @@ export function AiCostTimelinePanel({
           <AiBadgeNotice meta={explanation.meta} compact />
 
           <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-            <p className="text-[11px] font-mono text-slate-500">Question: {explanation.question}</p>
+            <p className="text-[11px] font-mono text-slate-500">{explanation.question}</p>
             <p className="text-sm text-navy-900 leading-relaxed font-medium">
               {explanation.directExplanation}
             </p>
@@ -191,7 +186,7 @@ export function AiCostTimelinePanel({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div className="p-3.5 rounded-lg border border-emerald-200 bg-emerald-50/40 space-y-1">
-              <p className="font-bold text-emerald-900">Verified Facts</p>
+              <p className="font-bold text-emerald-900">{t('ai.verifiedFactsLabel')}</p>
               {explanation.verifiedVsEstimatedBreakdown.verifiedFacts.length > 0 ? (
                 <ul className="space-y-1 text-emerald-950">
                   {explanation.verifiedVsEstimatedBreakdown.verifiedFacts.map((v, i) => (
@@ -199,12 +194,12 @@ export function AiCostTimelinePanel({
                   ))}
                 </ul>
               ) : (
-                <p className="text-slate-600">None officially verified in baseline.</p>
+                <p className="text-slate-600">—</p>
               )}
             </div>
 
             <div className="p-3.5 rounded-lg border border-slate-200 bg-white space-y-1">
-              <p className="font-bold text-navy-900">Third-Party / User Estimates</p>
+              <p className="font-bold text-navy-900">{t('ai.thirdPartyEstimatesLabel')}</p>
               {explanation.verifiedVsEstimatedBreakdown.thirdPartyOrUserEstimates.length > 0 ? (
                 <ul className="space-y-1 text-slate-700">
                   {explanation.verifiedVsEstimatedBreakdown.thirdPartyOrUserEstimates.map((v, i) => (
@@ -212,22 +207,22 @@ export function AiCostTimelinePanel({
                   ))}
                 </ul>
               ) : (
-                <p className="text-slate-500">None active.</p>
+                <p className="text-slate-500">—</p>
               )}
             </div>
 
             <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50/40 space-y-1">
-              <p className="font-bold text-amber-950">Undisclosed / Illustrative Only</p>
+              <p className="font-bold text-amber-950">{t('ai.undisclosedIllustrativeLabel')}</p>
               <ul className="space-y-1 text-amber-900">
                 {explanation.verifiedVsEstimatedBreakdown.illustrativeBenchmarks.map((v, i) => (
-                  <li key={`il-${i}`}>• [Illustrative] {v}</li>
+                  <li key={`il-${i}`}>• {v}</li>
                 ))}
                 {explanation.verifiedVsEstimatedBreakdown.undisclosedItems.map((v, i) => (
-                  <li key={`un-${i}`}>• [Undisclosed] {v}</li>
+                  <li key={`un-${i}`}>• {v}</li>
                 ))}
                 {explanation.verifiedVsEstimatedBreakdown.illustrativeBenchmarks.length === 0 &&
                   explanation.verifiedVsEstimatedBreakdown.undisclosedItems.length === 0 && (
-                    <li>None flagged.</li>
+                    <li>—</li>
                   )}
               </ul>
             </div>
@@ -236,7 +231,7 @@ export function AiCostTimelinePanel({
           {explanation.optimizationOrAccelerationNotes.length > 0 && (
             <div className="p-3.5 rounded-lg border border-slate-200 bg-white text-xs space-y-1">
               <p className="font-bold text-navy-900">
-                {focus === 'cost' ? 'Cost Optimization Considerations' : 'Realistic Preparation Shortcuts'}
+                {focus === 'cost' ? t('ai.costOptimizationNotes') : t('ai.prepShortcutsNotes')}
               </p>
               <ul className="space-y-1 text-slate-700">
                 {explanation.optimizationOrAccelerationNotes.map((n, i) => (

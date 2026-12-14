@@ -1,4 +1,5 @@
 import { Download, Printer, X } from 'lucide-react';
+import { useI18n } from '../engine/i18n/i18nContext';
 import type { InvoiceRecord } from '../types/billing';
 
 interface InvoiceDetailModalProps {
@@ -7,6 +8,7 @@ interface InvoiceDetailModalProps {
 }
 
 export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps) {
+  const { t, formatDate, formatCurrency } = useI18n();
   const handleDownloadJson = () => {
     const blob = new Blob([JSON.stringify(invoice, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -30,14 +32,14 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-emerald-700">
-              {invoice.environmentLabel} · Immutable Historical Invoice
+              {invoice.environmentLabel}
             </p>
             <h2 className="font-display text-2xl font-bold text-navy-900 font-mono">
-              {invoice.invoiceNumber}
+              <bdi>{invoice.invoiceNumber}</bdi>
             </h2>
             <p className="text-xs text-slate-500">
-              Invoice ID: <span className="font-mono">{invoice.invoiceId}</span> · Subscription:{' '}
-              <span className="font-mono">{invoice.subscriptionId || 'Pending'}</span>
+              <span className="font-mono"><bdi>{invoice.invoiceId}</bdi></span> ·{' '}
+              <span className="font-mono"><bdi>{invoice.subscriptionId || t('billing.statusPending')}</bdi></span>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -47,7 +49,7 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
               className="px-3 py-1.5 text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Print</span>
+              <span>{t('common.print')}</span>
             </button>
             <button
               type="button"
@@ -55,12 +57,12 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
               className="px-3 py-1.5 text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>JSON</span>
+              <span>{t('common.downloadJson')}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close invoice preview"
+              aria-label={t('common.close')}
               className="p-2 text-slate-500 hover:text-navy-900 rounded-lg cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -71,39 +73,37 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
         {/* Billing Parties & Dates */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
           <div className="space-y-1">
-            <p className="font-semibold text-navy-900">Billed To</p>
-            <p className="font-semibold text-slate-900">{invoice.customerBillingName}</p>
-            <p className="text-slate-600">{invoice.billingEmail}</p>
-            <p className="text-slate-600">{invoice.billingAddress || 'No address provided'}</p>
+            <p className="font-semibold text-navy-900">{t('billing.billedTo')}</p>
+            <p className="font-semibold text-slate-900"><bdi>{invoice.customerBillingName}</bdi></p>
+            <p className="text-slate-600"><bdi>{invoice.billingEmail}</bdi></p>
+            <p className="text-slate-600">{invoice.billingAddress || '—'}</p>
             {invoice.taxRegistrationNumber && (
               <p className="font-mono text-slate-600">
-                Tax / VAT ID: {invoice.taxRegistrationNumber}
+                <bdi>{invoice.taxRegistrationNumber}</bdi>
               </p>
             )}
           </div>
-          <div className="space-y-1 sm:text-right tabular-nums">
+          <div className="space-y-1 sm:text-end tabular-nums">
             <p className="font-semibold text-navy-900">
-              Status:{' '}
+              {t('common.status')}:{' '}
               <span className="uppercase text-emerald-700">{invoice.status.replace('_', ' ')}</span>
             </p>
             <p className="text-slate-600">
-              Issue Date: <span className="font-mono">{new Date(invoice.issueDate).toLocaleDateString()}</span>
+              {t('common.date')}: <span className="font-mono"><bdi>{formatDate(invoice.issueDate)}</bdi></span>
             </p>
             {invoice.dueDate && (
               <p className="text-slate-600">
-                Due Date: <span className="font-mono">{new Date(invoice.dueDate).toLocaleDateString()}</span>
+                <span className="font-mono"><bdi>{formatDate(invoice.dueDate)}</bdi></span>
               </p>
             )}
             {invoice.paidDate && (
               <p className="text-slate-600">
-                Paid Date: <span className="font-mono">{new Date(invoice.paidDate).toLocaleDateString()}</span>
+                {t('billing.statusPaid')}: <span className="font-mono"><bdi>{formatDate(invoice.paidDate)}</bdi></span>
               </p>
             )}
             <p className="text-slate-600">
-              Period:{' '}
               <span className="font-mono">
-                {new Date(invoice.billingPeriodStart).toLocaleDateString()} –{' '}
-                {new Date(invoice.billingPeriodEnd).toLocaleDateString()}
+                <bdi>{formatDate(invoice.billingPeriodStart)} – {formatDate(invoice.billingPeriodEnd)}</bdi>
               </span>
             </p>
           </div>
@@ -111,25 +111,27 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
 
         {/* Line Items */}
         <div className="overflow-x-auto border-t border-b border-slate-200 py-3">
-          <table className="w-full text-left text-xs border-collapse tabular-nums">
+          <table className="w-full text-start text-xs border-collapse tabular-nums">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-4 font-semibold">Line Item</th>
-                <th className="py-2 px-3 text-right font-semibold">Qty</th>
-                <th className="py-2 px-3 text-right font-semibold">Unit</th>
-                <th className="py-2 pl-3 text-right font-semibold">Amount ({invoice.currency})</th>
+                <th className="py-2 pe-4 font-semibold">{t('billing.lineItem')}</th>
+                <th className="py-2 px-3 text-end font-semibold">{t('common.quantity')}</th>
+                <th className="py-2 px-3 text-end font-semibold">{t('common.unitPrice')}</th>
+                <th className="py-2 ps-3 text-end font-semibold">
+                  {t('common.amount')} ({invoice.currency})
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {invoice.lineItems.map((item) => (
                 <tr key={item.lineId}>
-                  <td className="py-2.5 pr-4 text-slate-800">{item.description}</td>
-                  <td className="py-2.5 px-3 text-right font-mono">{item.quantity}</td>
-                  <td className="py-2.5 px-3 text-right font-mono">
-                    ${item.unitAmountUsd.toFixed(2)}
+                  <td className="py-2.5 pe-4 text-slate-800">{item.description}</td>
+                  <td className="py-2.5 px-3 text-end font-mono">{item.quantity}</td>
+                  <td className="py-2.5 px-3 text-end font-mono">
+                    <bdi>{formatCurrency(item.unitAmountUsd, invoice.currency)}</bdi>
                   </td>
-                  <td className="py-2.5 pl-3 text-right font-mono font-semibold text-navy-900">
-                    ${item.amountUsd.toFixed(2)}
+                  <td className="py-2.5 ps-3 text-end font-mono font-semibold text-navy-900">
+                    <bdi>{formatCurrency(item.amountUsd, invoice.currency)}</bdi>
                   </td>
                 </tr>
               ))}
@@ -141,46 +143,50 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-xs tabular-nums">
           <div className="space-y-1 text-slate-600 max-w-md">
             <p>
-              Plan: <strong className="text-navy-900">{invoice.planName}</strong> (v{invoice.planVersion} ·{' '}
+              <strong className="text-navy-900">{invoice.planName}</strong> (v{invoice.planVersion} ·{' '}
               {invoice.billingInterval})
             </p>
             {invoice.relatedTransactionId && (
-              <p className="font-mono">Transaction: {invoice.relatedTransactionId}</p>
+              <p className="font-mono"><bdi>{invoice.relatedTransactionId}</bdi></p>
             )}
-            <p>
-              ExchangeMatch never charges automatic overage fees beyond plan ceilings.
-            </p>
+            <p>{t('billing.zeroOverageNotice')}</p>
           </div>
 
-          <div className="space-y-1.5 min-w-[220px] text-right">
+          <div className="space-y-1.5 min-w-[220px] text-end">
             <div className="flex justify-between gap-6 text-slate-600">
-              <span>Subtotal</span>
-              <span className="font-mono">${invoice.subtotalUsd.toFixed(2)}</span>
+              <span>{t('common.subtotal')}</span>
+              <span className="font-mono"><bdi>{formatCurrency(invoice.subtotalUsd, invoice.currency)}</bdi></span>
             </div>
             {invoice.prorationCreditUsd > 0 && (
               <div className="flex justify-between gap-6 text-emerald-700">
-                <span>Proration Credit</span>
-                <span className="font-mono">-${invoice.prorationCreditUsd.toFixed(2)}</span>
+                <span>{t('billing.prorationCreditLabel')}</span>
+                <span className="font-mono">
+                  <bdi>-{formatCurrency(invoice.prorationCreditUsd, invoice.currency)}</bdi>
+                </span>
               </div>
             )}
             {invoice.discountUsd > 0 && (
               <div className="flex justify-between gap-6 text-emerald-700">
-                <span>Discount</span>
-                <span className="font-mono">-${invoice.discountUsd.toFixed(2)}</span>
+                <span>{t('billing.discountLabel')}</span>
+                <span className="font-mono">
+                  <bdi>-{formatCurrency(invoice.discountUsd, invoice.currency)}</bdi>
+                </span>
               </div>
             )}
             <div className="flex justify-between gap-6 text-slate-600">
-              <span>Tax ({invoice.taxRatePercent}%)</span>
-              <span className="font-mono">${invoice.taxAmountUsd.toFixed(2)}</span>
+              <span>{t('billing.taxLabel', { rate: invoice.taxRatePercent })}</span>
+              <span className="font-mono"><bdi>{formatCurrency(invoice.taxAmountUsd, invoice.currency)}</bdi></span>
             </div>
             <div className="flex justify-between gap-6 text-sm font-bold text-navy-900 pt-1.5 border-t border-slate-200">
-              <span>Total ({invoice.currency})</span>
-              <span className="font-mono">${invoice.totalUsd.toFixed(2)}</span>
+              <span>{t('common.total')} ({invoice.currency})</span>
+              <span className="font-mono"><bdi>{formatCurrency(invoice.totalUsd, invoice.currency)}</bdi></span>
             </div>
             {invoice.refundedAmountUsd > 0 && (
               <div className="flex justify-between gap-6 text-rose-700 font-semibold">
-                <span>Refunded</span>
-                <span className="font-mono">-${invoice.refundedAmountUsd.toFixed(2)}</span>
+                <span>{t('billing.statusRefunded')}</span>
+                <span className="font-mono">
+                  <bdi>-{formatCurrency(invoice.refundedAmountUsd, invoice.currency)}</bdi>
+                </span>
               </div>
             )}
           </div>
@@ -189,16 +195,16 @@ export function InvoiceDetailModal({ invoice, onClose }: InvoiceDetailModalProps
         {/* Refund Audit History */}
         {invoice.refunds.length > 0 && (
           <div className="pt-3 border-t border-slate-200 space-y-2 text-xs">
-            <p className="font-semibold text-navy-900">Refund Records</p>
+            <p className="font-semibold text-navy-900">{t('billing.refundRecordsTitle')}</p>
             <div className="divide-y divide-slate-100">
               {invoice.refunds.map((rf) => (
                 <div key={rf.refundId} className="py-2 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-mono font-semibold text-navy-900">{rf.refundId}</span> ·{' '}
+                    <span className="font-mono font-semibold text-navy-900"><bdi>{rf.refundId}</bdi></span> ·{' '}
                     <span className="capitalize">{rf.refundType}</span> ({rf.status}) — {rf.reason}
                   </div>
                   <span className="font-mono font-semibold text-rose-700 tabular-nums">
-                    -${rf.amountUsd.toFixed(2)}
+                    <bdi>-{formatCurrency(rf.amountUsd, invoice.currency)}</bdi>
                   </span>
                 </div>
               ))}

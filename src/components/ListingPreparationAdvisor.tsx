@@ -21,6 +21,7 @@ import type {
 import type { ProjectAssessment } from '../types/assessment';
 import type { AppView } from '../types/exchange';
 import type { PersistedVerificationDataset } from '../types/verification';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { AiBadgeNotice } from './AiBadgeNotice';
 
 interface ListingPreparationAdvisorProps {
@@ -60,6 +61,7 @@ export function ListingPreparationAdvisor({
   initialExchangeId,
   onNavigate,
 }: ListingPreparationAdvisorProps) {
+  const { t, isRTL } = useI18n();
   const [persisted, setPersisted] = useState<PersistedPrepPlanSession>(() =>
     aiPlanStorage.loadPrepPlan()
   );
@@ -161,7 +163,7 @@ export function ListingPreparationAdvisor({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-semibold text-emerald-400">
-              Phase 2.4 · Listing Preparation Advisor
+              {t('ai.prepAdvisorTag')}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {plan && (
@@ -171,7 +173,7 @@ export function ListingPreparationAdvisor({
                   className="text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Clear Saved Plan</span>
+                  <span>{t('ai.clearSavedPlanBtn')}</span>
                 </button>
               )}
               <button
@@ -179,7 +181,7 @@ export function ListingPreparationAdvisor({
                 onClick={() => onNavigate({ page: 'assistant' })}
                 className="px-4 py-2 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-700 border border-navy-700 rounded-lg cursor-pointer"
               >
-                Open Intelligence Assistant
+                {t('ai.openAssistantBtn')}
               </button>
             </div>
           </div>
@@ -187,10 +189,10 @@ export function ListingPreparationAdvisor({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                AI Listing Preparation Advisor
+                {t('ai.prepAdvisorTitle')}
               </h1>
               <p className="text-sm text-slate-300 mt-1.5 max-w-3xl">
-                Build a structured documentation, technical, commercial, and compliance readiness plan. Generic industry preparation is strictly separated from confirmed venue requirements and saved automatically in your browser.
+                {t('ai.prepAdvisorSubtitle')}
               </p>
             </div>
           </div>
@@ -206,7 +208,7 @@ export function ListingPreparationAdvisor({
                 htmlFor="prep-exchange-select"
                 className="block text-xs font-semibold text-navy-900"
               >
-                Target Exchange / Venue
+                {t('ai.targetExchangeLabel')}
               </label>
               <select
                 id="prep-exchange-select"
@@ -227,7 +229,7 @@ export function ListingPreparationAdvisor({
                 htmlFor="prep-project-name"
                 className="block text-xs font-semibold text-navy-900"
               >
-                Project Context {hasCompletedAssessment ? '(From Assessment)' : '(Custom)'}
+                {t('ai.projectContextLabel')}
               </label>
               <input
                 id="prep-project-name"
@@ -253,12 +255,12 @@ export function ListingPreparationAdvisor({
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Generating Plan...</span>
+                    <span>{t('ai.generatingPlanBtn')}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    <span>Generate Prep Plan</span>
+                    <span>{t('ai.generatePrepPlanBtn')}</span>
                   </>
                 )}
               </button>
@@ -278,10 +280,10 @@ export function ListingPreparationAdvisor({
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
             <ClipboardList className="w-8 h-8 text-navy-700 mx-auto" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-navy-900">
-              No Preparation Plan Generated Yet
+              {t('ai.emptyPrepTitle')}
             </h2>
             <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-              Select a target exchange above and generate an actionable preparation checklist and ordered launch plan tailored to documented venue architecture and readiness gaps.
+              {t('ai.emptyPrepBody')}
             </p>
           </div>
         )}
@@ -296,16 +298,16 @@ export function ListingPreparationAdvisor({
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
                   <p className="text-xs font-semibold text-emerald-700">
-                    Saved Local Preparation Plan · Auto-Saved
+                    {t('ai.prepAdvisorTag')}
                   </p>
                   <h2 className="font-display text-xl font-bold text-navy-900 mt-0.5">
-                    {plan.projectName} → {plan.exchangeName}
+                    <bdi>{plan.projectName}</bdi> {isRTL ? '←' : '→'} <bdi>{plan.exchangeName}</bdi>
                   </h2>
                 </div>
-                <div className="text-right tabular-nums">
-                  <p className="text-xs text-slate-500">Action Plan Progress</p>
+                <div className="text-end tabular-nums">
+                  <p className="text-xs text-slate-500">{t('ai.actionPlanProgress')}</p>
                   <p className="font-display text-lg font-bold text-navy-900">
-                    {doneTasks} / {totalTasks} tasks complete
+                    {t('ai.tasksComplete', { done: doneTasks, total: totalTasks })}
                   </p>
                 </div>
               </div>
@@ -393,7 +395,7 @@ export function ListingPreparationAdvisor({
             {/* Ordered Action Plan */}
             <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <h3 className="font-display text-lg font-bold text-navy-900">
-                Personalized Ordered Action Plan
+                {t('ai.orderedActionPlanTitle')}
               </h3>
               <div className="space-y-3">
                 {plan.actionPlan
@@ -445,7 +447,7 @@ export function ListingPreparationAdvisor({
                                   {task.priority}
                                 </span>
                                 <span className="px-2 py-0.5 font-medium border border-slate-200 bg-slate-50 rounded text-slate-700">
-                                  Owner: {task.responsibleParty}
+                                  {task.responsibleParty}
                                 </span>
                               </div>
                             </div>
@@ -454,11 +456,11 @@ export function ListingPreparationAdvisor({
                             </p>
                             <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1">
                               {task.dependencies.length > 0 && (
-                                <span>Dependencies: {task.dependencies.join(', ')}</span>
+                                <span>{task.dependencies.join(', ')}</span>
                               )}
                               {task.relatedSourceId && (
                                 <span className="font-mono">
-                                  Source: {task.relatedSourceTitle || task.relatedSourceId}
+                                  <bdi>{task.relatedSourceTitle || task.relatedSourceId}</bdi>
                                 </span>
                               )}
                             </div>
@@ -474,7 +476,7 @@ export function ListingPreparationAdvisor({
             {plan.unknownOrDisputedNotes.length > 0 && (
               <section className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-amber-950">
-                  Undisclosed or Unverified Venue Requirements
+                  {t('ai.unknownDisputedHeading')}
                 </h3>
                 <ul className="space-y-1 text-xs text-amber-900">
                   {plan.unknownOrDisputedNotes.map((n, i) => (

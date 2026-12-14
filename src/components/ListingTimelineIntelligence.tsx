@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Clock,
   Download,
   Info,
@@ -20,6 +21,7 @@ import { AppView, VenueCategory } from '../types/exchange';
 import { TimelineCalculationInput, TimelineStageId } from '../types/intelligence';
 import { PersistedVerificationDataset } from '../types/verification';
 import { getEffectiveField } from '../engine/verificationEngine';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { AiCostTimelinePanel } from './AiCostTimelinePanel';
 import { VenueMonogram } from './VenueMonogram';
 import { VerificationIndicator } from './VerificationIndicator';
@@ -47,6 +49,7 @@ export function ListingTimelineIntelligence({
   onResetTimeline,
   onNavigate,
 }: ListingTimelineIntelligenceProps) {
+  const { t, isRTL } = useI18n();
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | VenueCategory>('ALL');
   const [addCompareId, setAddCompareId] = useState('');
 
@@ -138,7 +141,9 @@ export function ListingTimelineIntelligence({
   };
 
   const unitLabel =
-    timelineInput.displayUnit === 'calendar-days' ? 'calendar days' : 'business days';
+    timelineInput.displayUnit === 'calendar-days'
+      ? t('intelligence.calendarDays')
+      : t('intelligence.businessDays');
 
   return (
     <div className="bg-surface-canvas min-h-[calc(100vh-8rem)] pb-20">
@@ -147,7 +152,7 @@ export function ListingTimelineIntelligence({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs font-semibold text-emerald-400">
-              Phase 2.2 · Listing Timeline Intelligence
+              {t('intelligence.timelineBannerTag')}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {hasCompletedAssessment && (
@@ -156,8 +161,12 @@ export function ListingTimelineIntelligence({
                   onClick={() => onNavigate({ page: 'find-exchange' })}
                   className="text-xs font-semibold text-emerald-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Return to Matching Results</span>
+                  {isRTL ? (
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  <span>{t('intelligence.returnToMatchingBtn')}</span>
                 </button>
               )}
               <button
@@ -166,7 +175,7 @@ export function ListingTimelineIntelligence({
                 className="text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Reset Timeline</span>
+                <span>{t('intelligence.resetTimelineBtn')}</span>
               </button>
             </div>
           </div>
@@ -174,10 +183,10 @@ export function ListingTimelineIntelligence({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                Listing Timeline Intelligence
+                {t('intelligence.timelineTitle')}
               </h1>
               <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
-                Model critical-path durations across all 9 onboarding stages with parallel overlap handling, ownership splits, and 2–5 venue comparison.
+                {t('intelligence.timelineSubtitle')}
               </p>
             </div>
 
@@ -189,7 +198,7 @@ export function ListingTimelineIntelligence({
                 }
                 className="px-4 py-2 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-700 border border-navy-700 rounded-lg whitespace-nowrap cursor-pointer"
               >
-                Open Cost Calculator
+                {t('intelligence.openCostCalcBtn')}
               </button>
               <button
                 type="button"
@@ -198,7 +207,7 @@ export function ListingTimelineIntelligence({
                 }
                 className="px-4 py-2 text-xs font-semibold text-navy-900 bg-white hover:bg-slate-100 rounded-lg whitespace-nowrap cursor-pointer"
               >
-                Open Venue Profile
+                {t('intelligence.openVenueProfileBtn')}
               </button>
             </div>
           </div>
@@ -211,12 +220,14 @@ export function ListingTimelineIntelligence({
           {/* Controls Column */}
           <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <h2 className="font-display text-base font-bold text-navy-900 border-b border-slate-200 pb-3">
-              Timeline Controls
+              {t('intelligence.timelineControlsTitle')}
             </h2>
 
             {/* Category Filter */}
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-slate-700 block">Venue Type</span>
+              <span className="text-xs font-semibold text-slate-700 block">
+                {t('intelligence.venueTypeLabel')}
+              </span>
               <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
                 {(['ALL', 'CEX', 'DEX', 'NFT'] as const).map((cat) => (
                   <button
@@ -238,7 +249,7 @@ export function ListingTimelineIntelligence({
             {/* Exchange Selector */}
             <div className="space-y-1.5">
               <label htmlFor="timeline-exchange-select" className="block text-xs font-semibold text-navy-900">
-                Selected Exchange
+                {t('intelligence.selectedExchangeSimple')}
               </label>
               <select
                 id="timeline-exchange-select"
@@ -259,13 +270,13 @@ export function ListingTimelineIntelligence({
             {/* Calendar vs Business Days Switch */}
             <div className="space-y-2">
               <span className="text-xs font-semibold text-navy-900 block">
-                Display Time Unit
+                {t('intelligence.displayTimeUnitLabel')}
               </span>
               <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
                 {(
                   [
-                    { id: 'calendar-days', label: 'Calendar days' },
-                    { id: 'business-days', label: 'Business days' },
+                    { id: 'calendar-days', label: t('intelligence.calendarDays') },
+                    { id: 'business-days', label: t('intelligence.businessDays') },
                   ] as const
                 ).map((u) => (
                   <button
@@ -303,10 +314,10 @@ export function ListingTimelineIntelligence({
                   />
                   <div>
                     <span className="font-semibold text-navy-900 block">
-                      Use Project Preparation Stage ({assessment.projectName})
+                      {t('intelligence.usePrepStageLabel', { name: assessment.projectName })}
                     </span>
                     <span className="text-slate-600">
-                      Calibrates Stage 01 preparation from your project stage and audit readiness.
+                      {t('intelligence.usePrepStageSub')}
                     </span>
                   </div>
                 </label>
@@ -329,10 +340,10 @@ export function ListingTimelineIntelligence({
                 />
                 <div>
                   <span className="font-semibold text-navy-900 block">
-                    Load Illustrative Planning Scenario
+                    {t('intelligence.loadIllustrativeLabel')}
                   </span>
                   <span className="text-amber-900 leading-relaxed block mt-0.5">
-                    Populates clearly marked industry-informed estimates for undisclosed stages so you can visualize critical-path overlaps. Never represents an official SLA.
+                    {t('intelligence.loadIllustrativeSub')}
                   </span>
                 </div>
               </label>
@@ -340,13 +351,13 @@ export function ListingTimelineIntelligence({
 
             {/* Ownership Summary */}
             <div className="pt-3 border-t border-slate-200 space-y-2.5 text-xs">
-              <h3 className="font-semibold text-navy-900">Time Control Ownership</h3>
+              <h3 className="font-semibold text-navy-900">{t('intelligence.timeControlOwnership')}</h3>
               <div className="space-y-2 tabular-nums">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Exchange-controlled stages:</span>
+                  <span className="text-slate-600">{t('intelligence.exchangeControlled')}</span>
                   <span className="font-mono font-semibold text-navy-900">
                     {result.ownershipBreakdown.exchange.unknownCount > 0
-                      ? `${result.ownershipBreakdown.exchange.unknownCount} undisclosed`
+                      ? `${result.ownershipBreakdown.exchange.unknownCount} ${t('common.undisclosedBadge')}`
                       : formatDurationLabel(
                           result.ownershipBreakdown.exchange.min,
                           result.ownershipBreakdown.exchange.max,
@@ -355,10 +366,10 @@ export function ListingTimelineIntelligence({
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Project-controlled stages:</span>
+                  <span className="text-slate-600">{t('intelligence.projectControlled')}</span>
                   <span className="font-mono font-semibold text-navy-900">
                     {result.ownershipBreakdown.project.unknownCount > 0
-                      ? `${result.ownershipBreakdown.project.unknownCount} undisclosed`
+                      ? `${result.ownershipBreakdown.project.unknownCount} ${t('common.undisclosedBadge')}`
                       : formatDurationLabel(
                           result.ownershipBreakdown.project.min,
                           result.ownershipBreakdown.project.max,
@@ -367,10 +378,10 @@ export function ListingTimelineIntelligence({
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">External-party stages:</span>
+                  <span className="text-slate-600">{t('intelligence.externalControlled')}</span>
                   <span className="font-mono font-semibold text-navy-900">
                     {result.ownershipBreakdown.external.unknownCount > 0
-                      ? `${result.ownershipBreakdown.external.unknownCount} undisclosed`
+                      ? `${result.ownershipBreakdown.external.unknownCount} ${t('common.undisclosedBadge')}`
                       : formatDurationLabel(
                           result.ownershipBreakdown.external.min,
                           result.ownershipBreakdown.external.max,
@@ -395,21 +406,22 @@ export function ListingTimelineIntelligence({
                   />
                   <div>
                     <h2 className="font-display text-xl font-bold text-navy-900">
-                      {exchange.name}
+                      <bdi>{exchange.name}</bdi>
                     </h2>
                     <p className="text-xs text-slate-600 mt-0.5">
                       {getCategoryLabel(exchange.category)} · {result.availabilityLabel}
                     </p>
                   </div>
                 </div>
-                <div className="text-left sm:text-right text-xs text-slate-500 space-y-1.5">
+                <div className="text-start sm:text-end text-xs text-slate-500 space-y-1.5">
                   <p>
-                    Confidence: <strong className="text-navy-900">{result.confidence}</strong>
+                    {t('intelligence.confidenceLabel')}{' '}
+                    <strong className="text-navy-900">{result.confidence}</strong>
                   </p>
                   {timelineProvenance && (
                     <div className="flex sm:justify-end">
                       <VerificationIndicator
-                        label="Timeline Provenance"
+                        label={t('compare.processingTimeProvenance')}
                         field={timelineProvenance.field}
                         freshness={timelineProvenance.freshness}
                         compact
@@ -427,45 +439,39 @@ export function ListingTimelineIntelligence({
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Earliest Possible Launch</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.earliestLaunchKpi')}</p>
                   <p className="font-display text-lg font-bold text-emerald-700 mt-1">
                     {result.earliestLaunchDays !== null
                       ? `${result.earliestLaunchDays} ${unitLabel}`
-                      : 'Undisclosed'}
+                      : t('common.undisclosedBadge')}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Critical-path minimum</p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Expected Planning Range</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.expectedRangeKpi')}</p>
                   <p className="font-display text-lg font-bold text-navy-900 mt-1">
                     {result.expectedRangeMinDays !== null &&
                     result.expectedRangeMaxDays !== null
                       ? `${result.expectedRangeMinDays}–${result.expectedRangeMaxDays} ${unitLabel}`
-                      : 'Insufficient data'}
+                      : t('intelligence.insufficientData')}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Non-guaranteed estimate</p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Potential Delayed Launch</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.potentialDelayedKpi')}</p>
                   <p className="font-display text-lg font-bold text-navy-900 mt-1">
                     {result.potentialDelayedDays !== null
                       ? `${result.potentialDelayedDays} ${unitLabel}`
-                      : 'Undisclosed'}
+                      : t('common.undisclosedBadge')}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Critical-path maximum</p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                  <p className="text-xs text-slate-500">Overlap Time Saved</p>
+                  <p className="text-xs text-slate-500">{t('intelligence.overlapSavedKpi')}</p>
                   <p className="font-display text-lg font-bold text-navy-900 mt-1">
                     {result.overlapSavedMaxDays !== null
                       ? `${result.overlapSavedMaxDays} ${unitLabel}`
-                      : 'N/A'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Parallel stages not double-counted
+                      : t('common.notAvailable')}
                   </p>
                 </div>
               </div>
@@ -481,7 +487,8 @@ export function ListingTimelineIntelligence({
                 <div className="p-4 rounded-lg bg-slate-100 border border-slate-300 text-xs text-navy-900 flex items-start gap-2.5">
                   <Info className="w-4 h-4 text-navy-900 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    <strong>Illustrative Planning Mode Active:</strong> Because {exchange.name} does not publish official application timelines, these durations are industry-informed planning estimates and not a guaranteed service level.
+                    <strong>{t('intelligence.illustrativeNoticeTitle')}</strong>{' '}
+                    {t('intelligence.illustrativeNoticeBody', { name: exchange.name })}
                   </span>
                 </div>
               )}
@@ -492,11 +499,8 @@ export function ListingTimelineIntelligence({
               <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                 <div>
                   <h3 className="font-display text-base font-bold text-navy-900">
-                    9-Stage Onboarding Schedule &amp; Critical Path
+                    {t('intelligence.scheduleHeading')}
                   </h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Stages 04, 05, and 06 run in parallel where applicable. Enter custom {unitLabel} below to model your own schedule.
-                  </p>
                 </div>
                 <Clock className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
               </div>
@@ -540,11 +544,11 @@ export function ListingTimelineIntelligence({
                         <p className="text-xs text-slate-600">{stage.notes}</p>
                         {stage.overlapsWith.length > 0 && stage.isApplicable && (
                           <p className="text-[11px] text-emerald-700 font-medium">
-                            Runs in parallel with: {stage.overlapsWith.join(', ')}
+                            {t('intelligence.runsInParallelWith')} {stage.overlapsWith.join(', ')}
                           </p>
                         )}
                         <p className="text-[11px] font-mono text-slate-400">
-                          Status: {stage.effectiveStatus} · Confidence: {stage.confidence}
+                          {stage.effectiveStatus} · {stage.confidence}
                         </p>
                       </div>
 
@@ -553,7 +557,7 @@ export function ListingTimelineIntelligence({
                         <div className="flex items-center justify-between text-xs tabular-nums">
                           <span className="font-mono font-semibold text-navy-900">
                             {!stage.isApplicable
-                              ? 'Not applicable'
+                              ? t('intelligence.notApplicable')
                               : formatDurationLabel(
                                   stage.effectiveMinDays,
                                   stage.effectiveMaxDays,
@@ -562,7 +566,7 @@ export function ListingTimelineIntelligence({
                           </span>
                           {stage.isCriticalPath && stage.isApplicable && (
                             <span className="text-[11px] font-semibold text-navy-900">
-                              Critical path
+                              {t('intelligence.criticalPathLabel')}
                             </span>
                           )}
                         </div>
@@ -575,7 +579,7 @@ export function ListingTimelineIntelligence({
                                 stage.isCriticalPath ? 'bg-navy-900' : 'bg-emerald-500'
                               }`}
                               style={{
-                                marginLeft: `${barLeftPct}%`,
+                                marginInlineStart: `${barLeftPct}%`,
                                 width: `${Math.min(100 - barLeftPct, barWidthPct)}%`,
                               }}
                             />
@@ -629,7 +633,9 @@ export function ListingTimelineIntelligence({
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">Skipped for protocol type</span>
+                          <span className="text-xs text-slate-400">
+                            {t('intelligence.skippedForProtocol')}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -642,7 +648,7 @@ export function ListingTimelineIntelligence({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
                 <h3 className="font-display text-sm font-bold text-navy-900">
-                  Critical Dependencies
+                  {t('intelligence.criticalDependenciesTitle')}
                 </h3>
                 <ul className="space-y-2 text-xs text-slate-700">
                   {result.criticalDependencies.map((dep) => (
@@ -653,7 +659,7 @@ export function ListingTimelineIntelligence({
 
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
                 <h3 className="font-display text-sm font-bold text-navy-900">
-                  Main Potential Causes of Delay
+                  {t('intelligence.mainDelayCausesTitle')}
                 </h3>
                 <ul className="space-y-2 text-xs text-slate-700">
                   {result.mainDelayCauses.map((cause) => (
@@ -681,11 +687,8 @@ export function ListingTimelineIntelligence({
           <div className="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-bold text-navy-900">
-                Multi-Venue Timeline Comparison ({comparison.results.length} venues)
+                {t('intelligence.multiTimelineTitle', { count: comparison.results.length })}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Compare earliest launch, expected range, undisclosed timelines, and preparation requirements. Shortest estimated duration never implies higher approval probability.
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -702,7 +705,7 @@ export function ListingTimelineIntelligence({
                   }}
                   className="h-9 px-3 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg text-navy-900 cursor-pointer"
                 >
-                  <option value="">+ Add venue to compare</option>
+                  <option value="">{t('compare.addVenuePlaceholder')}</option>
                   {EXCHANGES.filter(
                     (ex) => !comparison.results.some((r) => r.exchangeId === ex.id)
                   ).map((ex) => (
@@ -719,22 +722,22 @@ export function ListingTimelineIntelligence({
                 className="h-9 px-4 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Export Timeline CSV</span>
+                <span>{t('intelligence.exportTimelineCsvBtn')}</span>
               </button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-start border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                  <th className="py-3.5 px-6">Exchange</th>
-                  <th className="py-3.5 px-4">Type</th>
-                  <th className="py-3.5 px-4">Timeline Availability</th>
-                  <th className="py-3.5 px-4">Earliest Launch</th>
-                  <th className="py-3.5 px-4">Potential Delayed</th>
-                  <th className="py-3.5 px-4">Route Highlights</th>
-                  <th className="py-3.5 px-6 text-right">Action</th>
+                  <th className="py-3.5 px-6">{t('intelligence.thExchange')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thType')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thTimelineAvailability')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thEarliestLaunch')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thPotentialDelayed')}</th>
+                  <th className="py-3.5 px-4">{t('intelligence.thRouteHighlights')}</th>
+                  <th className="py-3.5 px-6 text-end">{t('intelligence.thAction')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 tabular-nums">
@@ -759,7 +762,7 @@ export function ListingTimelineIntelligence({
                   return (
                     <tr key={item.exchangeId} className="hover:bg-slate-50">
                       <td className="py-3.5 px-6 font-display font-semibold text-navy-900">
-                        {item.exchangeName}
+                        <bdi>{item.exchangeName}</bdi>
                       </td>
                       <td className="py-3.5 px-4 font-mono">{item.category}</td>
                       <td className="py-3.5 px-4 text-slate-700">
@@ -768,17 +771,17 @@ export function ListingTimelineIntelligence({
                       <td className="py-3.5 px-4 font-mono font-semibold text-emerald-700">
                         {item.result.earliestLaunchDays !== null
                           ? `${item.result.earliestLaunchDays} ${unitLabel}`
-                          : 'Unknown / not disclosed'}
+                          : t('profile.unknownNotDisclosed')}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-navy-900">
                         {item.result.potentialDelayedDays !== null
                           ? `${item.result.potentialDelayedDays} ${unitLabel}`
-                          : 'Unknown / not disclosed'}
+                          : t('profile.unknownNotDisclosed')}
                       </td>
                       <td className="py-3.5 px-4 text-slate-700">
-                        {highlights.length > 0 ? highlights.join(' · ') : 'Standard'}
+                        {highlights.length > 0 ? highlights.join(' · ') : '—'}
                       </td>
-                      <td className="py-3.5 px-6 text-right">
+                      <td className="py-3.5 px-6 text-end">
                         <button
                           type="button"
                           onClick={() =>
@@ -789,7 +792,7 @@ export function ListingTimelineIntelligence({
                           }
                           className="font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
                         >
-                          Inspect
+                          {t('intelligence.inspectBtn')}
                         </button>
                       </td>
                     </tr>

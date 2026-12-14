@@ -35,7 +35,7 @@ async function postAiJson<T>(
   let activeLanguage = 'en';
   if (typeof window !== 'undefined') {
     try {
-      const stored = window.localStorage.getItem('exchangematch_language') || document.documentElement.lang;
+      const stored = window.localStorage.getItem('exchangematch.language') || document.documentElement.lang;
       if (stored === 'ar' || stored === 'en') {
         activeLanguage = stored;
       }
@@ -111,8 +111,8 @@ async function postAiJson<T>(
     );
   }
 
-  if (cacheKey) {
-    clientCache.set(cacheKey, json);
+  if (effectiveCacheKey) {
+    clientCache.set(effectiveCacheKey, json);
   }
   return json as T;
 }

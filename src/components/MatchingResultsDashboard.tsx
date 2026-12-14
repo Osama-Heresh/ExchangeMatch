@@ -33,6 +33,7 @@ import { getEffectiveField } from '../engine/verificationEngine';
 import { buildMatchExplanationContextBundle } from '../engine/aiContextBuilder';
 import { aiClient, AiServiceError } from '../services/ai/aiClient';
 import type { AiMatchExplanation } from '../types/ai';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { AiBadgeNotice } from './AiBadgeNotice';
 import { StrategyReportModal } from './StrategyReportModal';
 import { VenueMonogram } from './VenueMonogram';
@@ -53,32 +54,6 @@ interface MatchingResultsDashboardProps {
   onNavigate: (view: AppView) => void;
 }
 
-const BUCKET_META: Record<
-  MatchBucket,
-  { title: string; subtitle: string; accentClass: string }
-> = {
-  strong: {
-    title: 'Strong compatibility',
-    subtitle: 'Confirmed technical and network alignment with no hard blockers.',
-    accentClass: 'text-emerald-700',
-  },
-  potential: {
-    title: 'Potential compatibility',
-    subtitle: 'Architecturally viable venues with unresolved readiness, legal, or disclosure checks.',
-    accentClass: 'text-navy-900',
-  },
-  investigate: {
-    title: 'Requires further investigation',
-    subtitle: 'Missing project specifications, custom chains, or budget constraints requiring direct verification.',
-    accentClass: 'text-amber-800',
-  },
-  'not-suitable': {
-    title: 'Not currently suitable',
-    subtitle: 'Confirmed blockchain, asset category, or token standard incompatibility.',
-    accentClass: 'text-slate-600',
-  },
-};
-
 export function MatchingResultsDashboard({
   summary,
   shortlistedIds,
@@ -93,12 +68,41 @@ export function MatchingResultsDashboard({
   onRestartAssessment,
   onNavigate,
 }: MatchingResultsDashboardProps) {
+  const { t, isRTL } = useI18n();
   const [activeBucketFilter, setActiveBucketFilter] = useState<'ALL' | MatchBucket>('ALL');
   const [expandedScores, setExpandedScores] = useState<Record<string, boolean>>({});
   const [matchExplanations, setMatchExplanations] = useState<Record<string, AiMatchExplanation>>({});
   const [explainingIds, setExplainingIds] = useState<Record<string, boolean>>({});
   const [explainErrors, setExplainErrors] = useState<Record<string, string>>({});
   const [strategyModalOpen, setStrategyModalOpen] = useState(false);
+
+  const bucketMeta = useMemo<
+    Record<MatchBucket, { title: string; subtitle: string; accentClass: string }>
+  >(
+    () => ({
+      strong: {
+        title: t('assessment.bucketStrong'),
+        subtitle: t('assessment.bucketStrongSub'),
+        accentClass: 'text-emerald-700',
+      },
+      potential: {
+        title: t('assessment.bucketPotential'),
+        subtitle: t('assessment.bucketPotentialSub'),
+        accentClass: 'text-navy-900',
+      },
+      investigate: {
+        title: t('assessment.bucketInvestigate'),
+        subtitle: t('assessment.bucketInvestigateSub'),
+        accentClass: 'text-amber-800',
+      },
+      'not-suitable': {
+        title: t('assessment.bucketNotSuitable'),
+        subtitle: t('assessment.bucketNotSuitableSub'),
+        accentClass: 'text-slate-600',
+      },
+    }),
+    [t]
+  );
 
   const { assessment, normalizedWeights, results, counts } = summary;
 
@@ -109,10 +113,10 @@ export function MatchingResultsDashboard({
 
     return filteredOrder.map((bucket) => ({
       bucket,
-      meta: BUCKET_META[bucket],
+      meta: bucketMeta[bucket],
       items: results.filter((r) => r.bucket === bucket),
     }));
-  }, [results, activeBucketFilter]);
+  }, [results, activeBucketFilter, bucketMeta]);
 
   const toggleScoreBreakdown = (id: string) => {
     setExpandedScores((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -159,16 +163,16 @@ export function MatchingResultsDashboard({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <p className="text-xs font-semibold text-emerald-400">
-                ExchangeMatch™ Assessment Results
+                {t('assessment.resultsTag')}
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-                {assessment.projectName}
-                {assessment.tokenTicker ? ` (${assessment.tokenTicker})` : ''}
+                <bdi>{assessment.projectName}</bdi>
+                {assessment.tokenTicker ? <bdi> ({assessment.tokenTicker})</bdi> : ''}
               </h1>
               <p className="text-sm text-slate-300 mt-1">
                 {getAssetCategoryLabel(assessment.assetCategory)} ·{' '}
                 {getStageLabel(assessment.developmentStage)} ·{' '}
-                {assessment.blockchains.join(', ')}
+                <bdi>{assessment.blockchains.join(', ')}</bdi>
               </p>
             </div>
 
@@ -179,7 +183,7 @@ export function MatchingResultsDashboard({
                 className="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Generate My Listing Strategy</span>
+                <span>{t('assessment.generateStrategyBtn')}</span>
               </button>
               <button
                 type="button"
@@ -187,7 +191,7 @@ export function MatchingResultsDashboard({
                 className="px-4 py-2 text-xs font-semibold text-white bg-navy-800 hover:bg-navy-700 border border-navy-700 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Edit Assessment</span>
+                <span>{t('assessment.editAssessmentBtn')}</span>
               </button>
               <button
                 type="button"
@@ -195,7 +199,7 @@ export function MatchingResultsDashboard({
                 className="px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Restart</span>
+                <span>{t('assessment.restartBtn')}</span>
               </button>
             </div>
           </div>
@@ -203,39 +207,39 @@ export function MatchingResultsDashboard({
           {/* Key Executive KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-navy-800">
             <div className="bg-navy-950/60 border border-navy-800 rounded-lg p-4">
-              <p className="text-xs text-slate-400">Compatible Candidates</p>
+              <p className="text-xs text-slate-400">{t('assessment.compatibleCandidates')}</p>
               <p className="font-display text-2xl font-bold text-emerald-400 tabular-nums mt-1">
                 {counts.compatibleTotal}
               </p>
               <p className="text-[11px] text-slate-300 mt-0.5 tabular-nums">
-                {counts.strong} strong · {counts.potential} potential
+                {counts.strong} · {counts.potential}
               </p>
             </div>
             <div className="bg-navy-950/60 border border-navy-800 rounded-lg p-4">
-              <p className="text-xs text-slate-400">Requires Investigation</p>
+              <p className="text-xs text-slate-400">{t('assessment.requiresInvestigation')}</p>
               <p className="font-display text-2xl font-bold text-white tabular-nums mt-1">
                 {counts.investigate}
               </p>
               <p className="text-[11px] text-slate-300 mt-0.5 tabular-nums">
-                {counts.notSuitable} confirmed incompatible
+                {counts.notSuitable} {t('assessment.bucketNotSuitable')}
               </p>
             </div>
             <div className="bg-navy-950/60 border border-navy-800 rounded-lg p-4">
-              <p className="text-xs text-slate-400">Budget Capacity</p>
+              <p className="text-xs text-slate-400">{t('assessment.budgetCapacity')}</p>
               <p className="font-display text-lg font-bold text-white tabular-nums mt-1 truncate">
-                {getBudgetRangeLabel(assessment.budgetRange)}
+                <bdi>{getBudgetRangeLabel(assessment.budgetRange)}</bdi>
               </p>
               <p className="text-[11px] text-slate-300 mt-1 tabular-nums">
-                {assessment.expensesAlreadyCovered.length} cost categories covered
+                {assessment.expensesAlreadyCovered.length}
               </p>
             </div>
             <div className="bg-navy-950/60 border border-navy-800 rounded-lg p-4">
-              <p className="text-xs text-slate-400">Primary Priority</p>
+              <p className="text-xs text-slate-400">{t('assessment.primaryPriority')}</p>
               <p className="font-display text-lg font-bold text-white mt-1 truncate">
                 {getPriorityLabel(assessment.primaryPriority)}
               </p>
               <p className="text-[11px] text-slate-300 mt-1">
-                Normalized weights sum to 100%
+                100%
               </p>
             </div>
           </div>
@@ -249,10 +253,10 @@ export function MatchingResultsDashboard({
           <Info className="w-5 h-5 text-navy-900 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-xs sm:text-sm text-slate-700 space-y-1">
             <p className="font-semibold text-navy-900">
-              Deterministic Compatibility Score ≠ Acceptance Probability
+              {t('assessment.scoreDisclaimerTitle')}
             </p>
             <p className="text-slate-600 leading-relaxed">
-              Match scores reflect documented technical architecture, network alignment, and stated budget/priorities. All Phase 1 venue listing fees, application acceptance statuses, processing times, and regulatory approvals remain &ldquo;Not verified&rdquo; or &ldquo;Not publicly disclosed&rdquo;.
+              {t('assessment.scoreDisclaimerBody')}
             </p>
           </div>
         </div>
@@ -261,9 +265,9 @@ export function MatchingResultsDashboard({
           <div className="bg-amber-50 border border-amber-300 rounded-xl p-5 flex items-start gap-3.5 text-amber-950">
             <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs sm:text-sm space-y-1">
-              <p className="font-semibold">Regulated Asset Category Flagged</p>
+              <p className="font-semibold">{t('assessment.legalReviewRequiredTitle')}</p>
               <p className="text-amber-900 leading-relaxed">
-                Because your asset is classified as {getAssetCategoryLabel(assessment.assetCategory)}, jurisdiction-specific legal review is required prior to exchange applications.
+                {t('assessment.legalReviewRequiredBody')}
               </p>
             </div>
           </div>
@@ -273,7 +277,7 @@ export function MatchingResultsDashboard({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 space-y-3">
             <h2 className="font-display text-base font-bold text-navy-900">
-              Main Obstacles &amp; Unverified Dependencies
+              {t('assessment.obstaclesHeading')}
             </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
               {summary.mainObstacles.map((obs) => (
@@ -287,7 +291,7 @@ export function MatchingResultsDashboard({
 
           <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 space-y-3">
             <h2 className="font-display text-base font-bold text-navy-900">
-              Suggested Next Steps
+              {t('assessment.nextStepsHeading')}
             </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
               {summary.suggestedNextSteps.map((step, i) => (
@@ -306,14 +310,14 @@ export function MatchingResultsDashboard({
         <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-sm font-bold text-navy-900">
-              Calibrated Scoring Weights (Normalized 100%)
+              {t('assessment.weightsStripHeading')}
             </h2>
             <button
               type="button"
               onClick={() => onEditAssessment(7)}
               className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
             >
-              Adjust Priorities
+              {t('assessment.adjustPrioritiesBtn')}
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 text-xs tabular-nums">
@@ -367,11 +371,11 @@ export function MatchingResultsDashboard({
           <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
             {(
               [
-                { id: 'ALL', label: `All Venues (${results.length})` },
-                { id: 'strong', label: `Strong (${counts.strong})` },
-                { id: 'potential', label: `Potential (${counts.potential})` },
-                { id: 'investigate', label: `Investigate (${counts.investigate})` },
-                { id: 'not-suitable', label: `Not Suitable (${counts.notSuitable})` },
+                { id: 'ALL', label: t('assessment.allVenuesTab', { count: results.length }) },
+                { id: 'strong', label: t('assessment.strongTab', { count: counts.strong }) },
+                { id: 'potential', label: t('assessment.potentialTab', { count: counts.potential }) },
+                { id: 'investigate', label: t('assessment.investigateTab', { count: counts.investigate }) },
+                { id: 'not-suitable', label: t('assessment.notSuitableTab', { count: counts.notSuitable }) },
               ] as const
             ).map((tab) => (
               <button
@@ -391,7 +395,8 @@ export function MatchingResultsDashboard({
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <span className="text-xs font-medium text-slate-600 tabular-nums">
-              Shortlisted: <strong className="text-navy-900">{shortlistedIds.length}</strong>
+              {t('assessment.shortlistedLabel')}{' '}
+              <strong className="text-navy-900">{shortlistedIds.length}</strong>
             </span>
             <button
               type="button"
@@ -406,8 +411,10 @@ export function MatchingResultsDashboard({
               <GitCompare className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
                 {shortlistedIds.length >= 2
-                  ? `Compare Shortlisted (${Math.min(shortlistedIds.length, maxCompareLimit)})`
-                  : 'Shortlist 2+ to Compare'}
+                  ? t('assessment.compareShortlisted', {
+                      count: Math.min(shortlistedIds.length, maxCompareLimit),
+                    })
+                  : t('assessment.shortlistToCompare')}
               </span>
             </button>
           </div>
@@ -437,7 +444,7 @@ export function MatchingResultsDashboard({
 
               {group.items.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-                  No venues fall into the &ldquo;{group.meta.title}&rdquo; group for this assessment.
+                  {t('assessment.noVenuesInGroup', { title: group.meta.title })}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -468,16 +475,16 @@ export function MatchingResultsDashboard({
                                   onClick={() =>
                                     onNavigate({ page: 'profile', exchangeId: exchange.id })
                                   }
-                                  className="font-display text-lg font-bold text-navy-900 hover:text-emerald-700 text-left cursor-pointer"
+                                  className="font-display text-lg font-bold text-navy-900 hover:text-emerald-700 text-start cursor-pointer"
                                 >
-                                  {exchange.name}
+                                  <bdi>{exchange.name}</bdi>
                                 </button>
                                 <span className="text-xs text-slate-500">
                                   · {getCategoryLabel(exchange.category)}
                                 </span>
                               </div>
                               <p className="text-xs text-slate-600 mt-0.5">
-                                {match.eligibilityLabel} · Data confidence:{' '}
+                                {match.eligibilityLabel} · {t('assessment.dataConfidenceLabel')}{' '}
                                 <span className="font-semibold text-navy-900">
                                   {match.dataConfidence}
                                 </span>
@@ -487,20 +494,20 @@ export function MatchingResultsDashboard({
 
                           <div className="flex items-center gap-4 shrink-0">
                             <div
-                              className="text-right pr-3 border-r border-slate-200"
+                              className="text-end pe-3 border-e border-slate-200"
                               title={match.dataQualityExplanation}
                             >
                               <span className="text-[11px] font-medium text-slate-500 block">
-                                Data Quality
+                                {t('assessment.dataQualityLabel')}
                               </span>
                               <span className="font-mono text-base font-bold text-slate-700 tabular-nums">
                                 {match.dataQualityScore}/100
                               </span>
                             </div>
 
-                            <div className="text-right">
+                            <div className="text-end">
                               <span className="text-[11px] font-medium text-slate-500 block">
-                                Compatibility Score
+                                {t('assessment.suitabilityScore')}
                               </span>
                               <span className="font-display text-2xl font-bold text-navy-900 tabular-nums">
                                 {match.compatibilityScore}/100
@@ -520,12 +527,12 @@ export function MatchingResultsDashboard({
                                 {isShortlisted ? (
                                   <>
                                     <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>Shortlisted</span>
+                                    <span>{t('assessment.shortlisted')}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>Shortlist</span>
+                                    <span>{t('assessment.actionShortlist')}</span>
                                   </>
                                 )}
                               </button>
@@ -542,12 +549,12 @@ export function MatchingResultsDashboard({
                                 {isComparing ? (
                                   <>
                                     <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                                    <span>Comparing</span>
+                                    <span>{t('assessment.comparingLabel')}</span>
                                   </>
                                 ) : (
                                   <>
                                     <GitCompare className="w-3.5 h-3.5" aria-hidden="true" />
-                                    <span>Compare</span>
+                                    <span>{t('assessment.compareAction')}</span>
                                   </>
                                 )}
                               </button>
@@ -615,7 +622,7 @@ export function MatchingResultsDashboard({
                               </div>
                               {match.provenanceAlerts.length > 0 && (
                                 <p className="text-xs font-medium text-rose-800 bg-rose-50 border border-rose-200 rounded-md px-3 py-1.5">
-                                  Provenance Alert: {match.provenanceAlerts.join(' · ')}
+                                  {t('assessment.provenanceAlertLabel')} {match.provenanceAlerts.join(' · ')}
                                 </p>
                               )}
                             </div>
@@ -630,33 +637,33 @@ export function MatchingResultsDashboard({
                         {/* Core Structured Specs Row */}
                         <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs pt-1">
                           <div>
-                            <dt className="text-slate-500">Supported Blockchain Alignment</dt>
+                            <dt className="text-slate-500">{t('assessment.blockchainAlignmentLabel')}</dt>
                             <dd className="font-semibold text-navy-900 mt-0.5">
                               {match.matchingChains.length > 0
-                                ? `${match.matchingChains.join(', ')} (also supports ${exchange.supportedChains.length} total)`
-                                : `No direct overlap (${exchange.supportedChains.slice(0, 3).join(', ')})`}
+                                ? <bdi>{`${match.matchingChains.join(', ')} (${exchange.supportedChains.length})`}</bdi>
+                                : <bdi>{exchange.supportedChains.slice(0, 3).join(', ')}</bdi>}
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-slate-500">Listing Cost Availability</dt>
+                            <dt className="text-slate-500">{t('assessment.costAvailabilityLabel')}</dt>
                             <dd className="font-semibold text-navy-900 mt-0.5">
                               {match.costAvailability}
                             </dd>
                             <dd className="text-[11px] font-mono text-slate-600 mt-0.5">
-                              {match.estimatedCostRange}
+                              <bdi>{match.estimatedCostRange}</bdi>
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-slate-500">Timeline Availability</dt>
+                            <dt className="text-slate-500">{t('assessment.timelineAvailabilityLabel')}</dt>
                             <dd className="font-semibold text-navy-900 mt-0.5">
                               {match.timelineAvailability}
                             </dd>
                             <dd className="text-[11px] font-mono text-slate-600 mt-0.5">
-                              {match.estimatedTimelineRange}
+                              <bdi>{match.estimatedTimelineRange}</bdi>
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-slate-500">Financial &amp; Schedule Basis</dt>
+                            <dt className="text-slate-500">{t('assessment.financialScheduleBasisLabel')}</dt>
                             <dd className="font-medium text-navy-900 mt-0.5">
                               {match.financialSuitability}
                             </dd>
@@ -669,7 +676,7 @@ export function MatchingResultsDashboard({
                         {/* Reasons, Obstacles & Missing Information */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-slate-100 text-xs">
                           <div className="space-y-1.5">
-                            <h3 className="font-semibold text-emerald-800">Main Reasons for Matching</h3>
+                            <h3 className="font-semibold text-emerald-800">{t('assessment.keyStrengths')}</h3>
                             <ul className="space-y-1 text-slate-700">
                               {match.reasonsForMatch.map((r) => (
                                 <li key={r}>• {r}</li>
@@ -678,9 +685,9 @@ export function MatchingResultsDashboard({
                           </div>
 
                           <div className="space-y-1.5">
-                            <h3 className="font-semibold text-amber-800">Potential Obstacles</h3>
+                            <h3 className="font-semibold text-amber-800">{t('assessment.potentialGaps')}</h3>
                             {match.potentialObstacles.length === 0 ? (
-                              <p className="text-slate-500">No technical blockers detected.</p>
+                              <p className="text-slate-500">{t('assessment.noTechnicalBlockers')}</p>
                             ) : (
                               <ul className="space-y-1 text-slate-700">
                                 {match.potentialObstacles.map((o) => (
@@ -691,7 +698,7 @@ export function MatchingResultsDashboard({
                           </div>
 
                           <div className="space-y-1.5">
-                            <h3 className="font-semibold text-slate-700">Missing / Unverified Information</h3>
+                            <h3 className="font-semibold text-slate-700">{t('assessment.missingInfoLabel')}</h3>
                             <ul className="space-y-1 font-mono text-[11px] text-slate-600">
                               {match.missingInformation.slice(0, 4).map((m) => (
                                 <li key={m}>• {m}</li>
@@ -709,7 +716,9 @@ export function MatchingResultsDashboard({
                               className="text-xs font-semibold text-navy-900 hover:text-emerald-700 inline-flex items-center gap-1 cursor-pointer"
                             >
                               <span>
-                                {isExpanded ? 'Hide score breakdown' : 'Inspect score breakdown'}
+                                {isExpanded
+                                  ? t('assessment.hideScoreBreakdown')
+                                  : t('assessment.inspectScoreBreakdown')}
                               </span>
                               {isExpanded ? (
                                 <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -727,12 +736,12 @@ export function MatchingResultsDashboard({
                               {explainingIds[exchange.id] ? (
                                 <>
                                   <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700" aria-hidden="true" />
-                                  <span>Generating Explanation...</span>
+                                  <span>{t('assessment.explainingMatch')}</span>
                                 </>
                               ) : (
                                 <>
                                   <Sparkles className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                                  <span>Explain This Match</span>
+                                  <span>{t('assessment.explainMatchBtn')}</span>
                                 </>
                               )}
                             </button>
@@ -746,7 +755,7 @@ export function MatchingResultsDashboard({
                               }
                               className="text-navy-900 hover:text-emerald-700 cursor-pointer whitespace-nowrap"
                             >
-                              Cost Calculator
+                              {t('assessment.costCalculatorLink')}
                             </button>
                             <button
                               type="button"
@@ -758,7 +767,7 @@ export function MatchingResultsDashboard({
                               }
                               className="text-navy-900 hover:text-emerald-700 cursor-pointer whitespace-nowrap"
                             >
-                              Timeline Model
+                              {t('assessment.timelineModelLink')}
                             </button>
                             <a
                               href={`https://${exchange.officialDomain}`}
@@ -766,7 +775,7 @@ export function MatchingResultsDashboard({
                               rel="noopener noreferrer"
                               className="text-slate-600 hover:text-navy-900 inline-flex items-center gap-1 whitespace-nowrap"
                             >
-                              <span>{exchange.officialDomain}</span>
+                              <bdi>{exchange.officialDomain}</bdi>
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
                             </a>
                             <button
@@ -776,39 +785,39 @@ export function MatchingResultsDashboard({
                               }
                               className="text-emerald-700 hover:text-emerald-800 cursor-pointer whitespace-nowrap"
                             >
-                              Open Venue Profile →
+                              {t('assessment.openVenueProfile')} {isRTL ? '←' : '→'}
                             </button>
                           </div>
                         </div>
 
                         {isExpanded && (
                           <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 overflow-x-auto">
-                            <table className="w-full text-left text-xs border-collapse">
+                            <table className="w-full text-start text-xs border-collapse">
                               <thead>
                                 <tr className="border-b border-slate-200 text-slate-500">
-                                  <th className="py-2 pr-4">Criterion</th>
-                                  <th className="py-2 px-3 text-right">Weight</th>
-                                  <th className="py-2 px-3 text-right">Raw Score</th>
-                                  <th className="py-2 px-3 text-right">Contribution</th>
-                                  <th className="py-2 pl-4">Basis</th>
+                                  <th className="py-2 pe-4">Criterion</th>
+                                  <th className="py-2 px-3 text-end">Weight</th>
+                                  <th className="py-2 px-3 text-end">Raw Score</th>
+                                  <th className="py-2 px-3 text-end">Contribution</th>
+                                  <th className="py-2 ps-4">Basis</th>
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-slate-200 tabular-nums">
                                 {match.criteriaBreakdown.map((c) => (
                                   <tr key={c.key}>
-                                    <td className="py-2 pr-4 font-semibold text-navy-900 whitespace-nowrap">
+                                    <td className="py-2 pe-4 font-semibold text-navy-900 whitespace-nowrap">
                                       {c.label}
                                     </td>
-                                    <td className="py-2 px-3 text-right font-mono text-slate-600">
+                                    <td className="py-2 px-3 text-end font-mono text-slate-600">
                                       {c.weight}%
                                     </td>
-                                    <td className="py-2 px-3 text-right font-mono text-navy-900">
+                                    <td className="py-2 px-3 text-end font-mono text-navy-900">
                                       {c.rawScore}/100
                                     </td>
-                                    <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-700">
+                                    <td className="py-2 px-3 text-end font-mono font-semibold text-emerald-700">
                                       {c.weightedContribution.toFixed(1)}
                                     </td>
-                                    <td className="py-2 pl-4 text-slate-600">{c.rationale}</td>
+                                    <td className="py-2 ps-4 text-slate-600">{c.rationale}</td>
                                   </tr>
                                 ))}
                               </tbody>

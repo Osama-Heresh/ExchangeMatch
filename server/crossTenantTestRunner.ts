@@ -3,6 +3,7 @@ import { processPaymentWebhook } from './billingService.ts';
 import { calculateSubscriptionBillingQuote, DEFAULT_TAX_CONFIG } from '../src/engine/billingCalculator.ts';
 import { DEFAULT_SUBSCRIPTION_PLANS } from '../src/engine/subscriptionPlans.ts';
 import { validatePlatformConfiguration, listIncidents, listBackgroundJobs } from './enterpriseSecurityService.ts';
+import { runI18nTestSuite } from './i18nTestRunner.ts';
 
 export interface TestResultItem {
   suiteName: string;
@@ -135,6 +136,18 @@ export async function runEnterpriseTestSuite(): Promise<{
     message: 'Support Agents and Verification Reviewers cannot modify financial records; Role validation is enforced server-side.',
     classification: 'Automated & Verified',
   });
+
+  // Test 7+: Bilingual (EN/AR) Internationalization Verification Suite
+  const i18nSummary = runI18nTestSuite();
+  for (const item of i18nSummary.results) {
+    results.push({
+      suiteName: 'Bilingual i18n (EN/AR)',
+      testName: item.name,
+      passed: item.passed,
+      message: item.message,
+      classification: 'Automated & Verified',
+    });
+  }
 
   const passCount = results.filter((r) => r.passed).length;
   const allPassed = passCount === results.length;

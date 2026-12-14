@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   BarChart3,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useI18n } from '../engine/i18n/i18nContext';
 import { saasApiClient } from '../services/apiClient';
 import type {
   BillingInterval,
@@ -61,6 +63,7 @@ function MeterBar({
 }
 
 export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewProps) {
+  const { t, isRTL, formatDate, formatCurrency, formatNumber } = useI18n();
   const {
     authReady,
     firebaseUser,
@@ -126,7 +129,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
   if (!authReady) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-slate-600">
-        Loading subscription status...
+        {t('billing.loadingStatus')}
       </div>
     );
   }
@@ -137,10 +140,10 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
         <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-8 text-center space-y-4">
           <Lock className="w-9 h-9 text-navy-900 mx-auto" aria-hidden="true" />
           <h1 className="font-display text-2xl font-bold text-navy-900">
-            Sign In for Organization Billing &amp; Invoices
+            {t('billing.signInRequiredBilling')}
           </h1>
           <p className="text-sm text-slate-600">
-            View active subscription tiers, checkout invoices, payment transactions, and monthly usage quotas inside your organization.
+            {t('billing.signInBillingDesc')}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <button
@@ -148,14 +151,14 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
               onClick={() => onNavigate({ page: 'auth', mode: 'login' })}
               className="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-lg cursor-pointer"
             >
-              Sign In
+              {t('nav.signIn')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'pricing' })}
               className="px-5 py-2.5 text-sm font-semibold text-navy-900 bg-slate-100 rounded-lg cursor-pointer"
             >
-              Compare Public Plans
+              {t('billing.comparePublicPlans')}
             </button>
           </div>
         </div>
@@ -277,10 +280,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-emerald-400">
-              Billing, Invoices &amp; Quotas · Role: {activeOrgRole || 'Member'}
+              {t('billing.roleLabel', { role: activeOrgRole || 'Member' })}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-              {activeOrganization?.organization.name || 'Organization'} — Billing Console
+              {t('billing.consoleTitle', {
+                org: activeOrganization?.organization.name || 'Organization',
+              })}
             </h1>
           </div>
 
@@ -313,21 +318,21 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
               }
               className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg whitespace-nowrap cursor-pointer"
             >
-              Open Checkout
+              {t('billing.checkoutBtn')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'pricing' })}
               className="px-3.5 py-2 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 border border-navy-700 rounded-lg whitespace-nowrap cursor-pointer"
             >
-              Compare Plans
+              {t('billing.comparePlansBtn')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: 'workspace' })}
               className="px-3.5 py-2 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 border border-navy-700 rounded-lg whitespace-nowrap cursor-pointer"
             >
-              Back to Workspace
+              {t('billing.backToWorkspaceBtn')}
             </button>
           </div>
         </div>
@@ -338,10 +343,13 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
         <div className="flex flex-wrap items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl w-fit text-xs font-semibold">
           {(
             [
-              ['overview', 'Subscription & Quotas'],
-              ['invoices', `Invoices (${overview?.invoices?.length ?? 0})`],
-              ['transactions', `Transactions & Refunds (${overview?.transactions?.length ?? 0})`],
-              ['profile', 'Billing Profile & Sandbox'],
+              ['overview', t('billing.tabOverview')],
+              ['invoices', t('billing.tabInvoices', { count: overview?.invoices?.length ?? 0 })],
+              [
+                'transactions',
+                t('billing.tabTransactions', { count: overview?.transactions?.length ?? 0 }),
+              ],
+              ['profile', t('billing.tabProfile')],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -382,7 +390,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                 className="px-3 py-1.5 font-semibold bg-white border border-rose-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                <span>Retry</span>
+                <span>{t('billing.retryBtn')}</span>
               </button>
             )}
           </div>
@@ -390,7 +398,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
 
         {loading && !overview ? (
           <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
-            Loading organization subscription, invoices, and consumption metrics...
+            {t('billing.loadingBillingDetails')}
           </div>
         ) : overview ? (
           <>
@@ -398,7 +406,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
             <div className="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
               <CreditCard className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <strong className="text-navy-900">Payment Gateway Mode (TEST / SIMULATED):</strong>{' '}
+                <strong className="text-navy-900">{t('billing.paymentGatewayModeLabel')}</strong>{' '}
                 {overview.paymentProviderMode.message}
               </div>
             </div>
@@ -410,7 +418,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                        <span>Current Plan</span>
+                        <span>{t('billing.currentPlan')}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono uppercase">
                           {overview.subscription.billingInterval}
@@ -425,24 +433,32 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                                 : 'text-rose-700'
                           }`}
                         >
-                          Status: {overview.effectiveEntitlements.effectiveStatus}
+                          {t('billing.statusLabel', {
+                            status: overview.effectiveEntitlements.effectiveStatus,
+                          })}
                         </span>
                       </div>
                       <h2 className="font-display text-2xl font-bold text-navy-900">
-                        {overview.effectiveEntitlements.basePlan.name} Tier
+                        {t('billing.tierSuffix', {
+                          name: overview.effectiveEntitlements.basePlan.name,
+                        })}
                       </h2>
                       <p className="text-xs text-slate-600 tabular-nums">
-                        Billing period:{' '}
-                        {new Date(overview.subscription.currentPeriodStart).toLocaleDateString()} –{' '}
-                        {new Date(overview.subscription.currentPeriodEnd).toLocaleDateString()}
+                        {t('billing.billingPeriodLabel')}{' '}
+                        <bdi>{formatDate(overview.subscription.currentPeriodStart)}</bdi> –{' '}
+                        <bdi>{formatDate(overview.subscription.currentPeriodEnd)}</bdi>
                         {overview.subscription.trialEndsAt && overview.effectiveEntitlements.trialActive
-                          ? ` · Trial ends ${new Date(overview.subscription.trialEndsAt).toLocaleDateString()}`
+                          ? ` · ${t('billing.trialEndsOn', {
+                              date: formatDate(overview.subscription.trialEndsAt),
+                            })}`
                           : ''}
                         {overview.subscription.cancelAtPeriodEnd
-                          ? ' · Scheduled to cancel at period end'
+                          ? ` · ${t('billing.scheduledCancel')}`
                           : ''}
                         {overview.subscription.pendingDowngradePlanId
-                          ? ` · Scheduled downgrade to ${overview.subscription.pendingDowngradePlanId} at period end`
+                          ? ` · ${t('billing.scheduledDowngrade', {
+                              plan: overview.subscription.pendingDowngradePlanId,
+                            })}`
                           : ''}
                       </p>
                     </div>
@@ -464,7 +480,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                               }
                               className="px-4 py-2 font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg whitespace-nowrap cursor-pointer"
                             >
-                              Start 14-Day Trial
+                              {t('billing.startTrialBtn')}
                             </button>
                           )}
 
@@ -482,7 +498,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                           }
                           className="px-4 py-2 font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg whitespace-nowrap cursor-pointer"
                         >
-                          Upgrade / Checkout Plan
+                          {t('billing.upgradeCheckoutPlan')}
                         </button>
 
                         {overview.subscription.planId !== 'free' &&
@@ -494,7 +510,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                               onClick={() => void handleSubscriptionAction({ action: 'cancel' })}
                               className="px-3.5 py-2 font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg whitespace-nowrap cursor-pointer"
                             >
-                              Cancel at Period End
+                              {t('billing.cancelAtPeriodEndBtn')}
                             </button>
                           ) : (
                             <button
@@ -503,7 +519,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                               onClick={() => void handleSubscriptionAction({ action: 'resume' })}
                               className="px-3.5 py-2 font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg whitespace-nowrap cursor-pointer"
                             >
-                              Resume Renewal
+                              {t('billing.resumeRenewalBtn')}
                             </button>
                           ))}
                       </div>
@@ -516,12 +532,14 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                         <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true" />
                         <div>
                           <p className="font-semibold">
-                            Recurring Payment Past Due (Retries: {overview.subscription.paymentRetryCount ?? 1})
+                            {t('billing.pastDueTitle', {
+                              count: overview.subscription.paymentRetryCount ?? 1,
+                            })}
                           </p>
                           <p className="text-rose-800">
                             {overview.subscription.lastPaymentError || 'Last renewal attempt failed.'}
                             {overview.subscription.gracePeriodEndsAt
-                              ? ` Grace period ends ${new Date(overview.subscription.gracePeriodEndsAt).toLocaleDateString()}.`
+                              ? ` ${formatDate(overview.subscription.gracePeriodEndsAt)}`
                               : ''}
                           </p>
                         </div>
@@ -533,7 +551,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                           onClick={() => void handleSimulateScenario('retry_payment_succeed')}
                           className="px-3 py-1.5 font-semibold bg-navy-900 text-white rounded-lg cursor-pointer"
                         >
-                          Retry Payment Now (TEST)
+                          {t('billing.retryPaymentNowBtn')}
                         </button>
                       )}
                     </div>
@@ -542,18 +560,14 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                   {overview.effectiveEntitlements.hasCustomOverrides && (
                     <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
-                      <span>
-                        Custom Platform Owner quota overrides are active on this organization.
-                      </span>
+                      <span>{t('billing.customOverridesNotice')}</span>
                     </div>
                   )}
 
                   {overview.effectiveEntitlements.trialExpiredFallback && (
                     <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
-                      <span>
-                        Introductory trial expired. Effective quotas reverted cleanly to Free tier ceilings until a plan is activated.
-                      </span>
+                      <span>{t('billing.trialExpiredNotice')}</span>
                     </div>
                   )}
                 </section>
@@ -564,52 +578,60 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                     <div>
                       <h2 className="font-display text-lg font-bold text-navy-900 flex items-center gap-2">
                         <BarChart3 className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-                        <span>Current Metering Period ({overview.usage.periodKey})</span>
+                        <span>
+                          {t('billing.meteringPeriodHeading', {
+                            period: overview.usage.periodKey,
+                          })}
+                        </span>
                       </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Hard plan quota enforcement — exceeded quotas prompt upgrades and never incur surprise overage billing.
+                        {t('billing.meteringPeriodDesc')}
                       </p>
                     </div>
                     <span className="font-mono text-xs text-slate-600 tabular-nums">
-                      AI Tokens Used: {overview.usage.aiTokensUsed.toLocaleString()}
+                      <bdi>
+                        {t('billing.aiTokensUsed', {
+                          count: formatNumber(overview.usage.aiTokensUsed),
+                        })}
+                      </bdi>
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                     <MeterBar
-                      label="Team Member Seats"
+                      label={t('billing.meterSeats')}
                       used={overview.usage.seatsUsedCount}
                       limit={overview.effectiveEntitlements.quotas.maxSeats}
-                      unit="seats"
                     />
                     <MeterBar
-                      label="Active Cloud Projects"
+                      label={t('billing.meterProjects')}
                       used={overview.usage.activeProjectsCount}
                       limit={overview.effectiveEntitlements.quotas.maxActiveProjects}
-                      unit="projects"
                     />
                     <MeterBar
-                      label="Private Document Vault Storage"
+                      label={t('billing.meterStorage')}
                       used={storageMb}
                       limit={overview.effectiveEntitlements.quotas.maxStorageMb}
                       unit="MB"
                     />
                     <MeterBar
-                      label="Monthly AI Research Requests"
+                      label={t('billing.meterAi')}
                       used={overview.usage.aiRequestsUsed}
                       limit={overview.effectiveEntitlements.quotas.maxMonthlyAiRequests}
-                      unit="requests"
                     />
                     <MeterBar
-                      label="Monthly Organization Exports"
+                      label={t('billing.meterExports')}
                       used={overview.usage.exportsUsed}
                       limit={overview.effectiveEntitlements.quotas.maxMonthlyExports}
-                      unit="exports"
                     />
                     <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-navy-900">Max Documents Per Project</span>
+                      <span className="font-semibold text-navy-900">
+                        {t('billing.maxDocsPerProject')}
+                      </span>
                       <span className="font-mono font-bold text-navy-900 tabular-nums">
-                        {overview.effectiveEntitlements.quotas.maxDocumentsPerProject} files
+                        {t('billing.filesCount', {
+                          count: overview.effectiveEntitlements.quotas.maxDocumentsPerProject,
+                        })}
                       </span>
                     </div>
                   </div>
@@ -619,19 +641,19 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                     <h2 className="font-display text-base font-bold text-navy-900">
-                      Resolved Feature Entitlements
+                      {t('billing.resolvedEntitlementsTitle')}
                     </h2>
                     <div className="divide-y divide-slate-100 text-xs">
                       {(
                         [
-                          ['cloudProjects', 'Cloud Project Workspaces'],
-                          ['teamCollaboration', 'Team Collaboration & Invitations'],
-                          ['privateDocumentVault', 'Private Organization Document Vault'],
-                          ['aiAssistantAndMatch', 'AI Assistant & Match Explanations'],
-                          ['aiPrepAndStrategyReports', 'AI Preparation Plans & Strategy Reports'],
-                          ['csvJsonExport', 'CSV & JSON Report Exports'],
-                          ['usageAnalyticsDashboard', 'Usage Analytics Dashboard'],
-                          ['priorityVerificationQueue', 'Priority Verification Review Requests'],
+                          ['cloudProjects', t('billing.entitlementCloudProjects')],
+                          ['teamCollaboration', t('billing.entitlementTeamCollab')],
+                          ['privateDocumentVault', t('billing.entitlementDocVault')],
+                          ['aiAssistantAndMatch', t('billing.entitlementAiAssistant')],
+                          ['aiPrepAndStrategyReports', t('billing.entitlementAiReports')],
+                          ['csvJsonExport', t('billing.entitlementCsvExport')],
+                          ['usageAnalyticsDashboard', t('billing.entitlementAnalytics')],
+                          ['priorityVerificationQueue', t('billing.entitlementPriorityVerification')],
                         ] as const
                       ).map(([key, label]) => {
                         const enabled = overview.effectiveEntitlements.features[key];
@@ -641,12 +663,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                             {enabled ? (
                               <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Enabled</span>
+                                <span>{t('billing.enabledLabel')}</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 font-semibold text-slate-400">
                                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Locked</span>
+                                <span>{t('billing.lockedLabel')}</span>
                               </span>
                             )}
                           </div>
@@ -658,11 +680,13 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                   <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                     <h2 className="font-display text-base font-bold text-navy-900 flex items-center gap-2">
                       <History className="w-4 h-4 text-navy-900" aria-hidden="true" />
-                      <span>Billing &amp; Subscription Event Log ({overview.events.length})</span>
+                      <span>
+                        {t('billing.eventLogTitle', { count: overview.events.length })}
+                      </span>
                     </h2>
                     {overview.events.length === 0 ? (
                       <p className="text-xs text-slate-500">
-                        Organization starts on the Free tier by default.
+                        {t('billing.noEventsYet')}
                       </p>
                     ) : (
                       <div className="space-y-2 max-h-72 overflow-y-auto text-xs">
@@ -672,10 +696,10 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                             className="p-2.5 rounded-lg bg-slate-50 border border-slate-200"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <strong className="text-navy-900">{evt.type}</strong>
-                              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                                {new Date(evt.createdAt).toLocaleString()}
-                              </span>
+                              <bdi className="font-bold text-navy-900">{evt.type}</bdi>
+                              <bdi className="font-mono text-[11px] text-slate-500 tabular-nums">
+                                {formatDate(evt.createdAt)}
+                              </bdi>
                             </div>
                             <p className="text-slate-600 mt-0.5">{evt.note}</p>
                           </div>
@@ -693,10 +717,10 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                   <div>
                     <h2 className="font-display text-lg font-bold text-navy-900 flex items-center gap-2">
                       <Receipt className="w-5 h-5 text-emerald-700" aria-hidden="true" />
-                      <span>Historical Invoices</span>
+                      <span>{t('billing.invoicesTitle')}</span>
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Immutable historical billing records preserved across upgrades, cancellations, and refunds.
+                      {t('billing.invoicesSubtitle')}
                     </p>
                   </div>
                   <button
@@ -704,32 +728,32 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                     onClick={() => onNavigate({ page: 'checkout', planId: 'professional' })}
                     className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg cursor-pointer"
                   >
-                    Create New Checkout Order
+                    {t('billing.newCheckoutOrderBtn')}
                   </button>
                 </div>
 
                 {(!overview.invoices || overview.invoices.length === 0) ? (
                   <div className="p-8 text-center border border-slate-200 rounded-lg bg-slate-50 text-xs text-slate-600 space-y-3">
-                    <p>No invoices generated for this organization yet.</p>
+                    <p>{t('billing.noInvoicesYet')}</p>
                     <button
                       type="button"
                       onClick={() => onNavigate({ page: 'checkout', planId: 'starter' })}
                       className="px-4 py-2 font-semibold text-white bg-navy-900 rounded-lg cursor-pointer"
                     >
-                      Start Simulated Checkout
+                      {t('billing.startSimulatedCheckoutBtn')}
                     </button>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse tabular-nums">
+                    <table className="w-full text-start text-xs border-collapse tabular-nums">
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-500">
-                          <th className="py-2.5 pr-4">Invoice #</th>
-                          <th className="py-2.5 pr-4">Plan &amp; Period</th>
-                          <th className="py-2.5 pr-4">Status</th>
-                          <th className="py-2.5 pr-4 text-right">Total</th>
-                          <th className="py-2.5 pr-4 text-right">Refunded</th>
-                          <th className="py-2.5 text-right">Actions</th>
+                          <th className="py-2.5 pe-4">{t('billing.invoiceNumber')}</th>
+                          <th className="py-2.5 pe-4">{t('billing.colPlanPeriod')}</th>
+                          <th className="py-2.5 pe-4">{t('billing.colStatus')}</th>
+                          <th className="py-2.5 pe-4 text-end">{t('billing.colTotal')}</th>
+                          <th className="py-2.5 pe-4 text-end">{t('billing.colRefunded')}</th>
+                          <th className="py-2.5 text-end">{t('billing.colActions')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -740,25 +764,25 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                             inv.totalUsd - inv.refundedAmountUsd > 0;
                           return (
                             <tr key={inv.invoiceId} className="hover:bg-slate-50">
-                              <td className="py-3 pr-4">
+                              <td className="py-3 pe-4">
                                 <p className="font-mono font-bold text-navy-900">
-                                  {inv.invoiceNumber}
+                                  <bdi>{inv.invoiceNumber}</bdi>
                                 </p>
                                 <p className="text-[11px] text-slate-500">
-                                  {inv.environmentLabel} ·{' '}
-                                  {new Date(inv.issueDate).toLocaleDateString()}
+                                  <bdi>{inv.environmentLabel}</bdi> ·{' '}
+                                  <bdi>{formatDate(inv.issueDate)}</bdi>
                                 </p>
                               </td>
-                              <td className="py-3 pr-4">
+                              <td className="py-3 pe-4">
                                 <p className="font-semibold text-navy-900">
-                                  {inv.planName} ({inv.billingInterval})
+                                  <bdi>{inv.planName} ({inv.billingInterval})</bdi>
                                 </p>
                                 <p className="font-mono text-[11px] text-slate-500">
-                                  {new Date(inv.billingPeriodStart).toLocaleDateString()} –{' '}
-                                  {new Date(inv.billingPeriodEnd).toLocaleDateString()}
+                                  <bdi>{formatDate(inv.billingPeriodStart)}</bdi> –{' '}
+                                  <bdi>{formatDate(inv.billingPeriodEnd)}</bdi>
                                 </p>
                               </td>
-                              <td className="py-3 pr-4">
+                              <td className="py-3 pe-4">
                                 <span
                                   className={`font-semibold uppercase ${
                                     inv.status === 'paid'
@@ -771,22 +795,24 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                                   {inv.status.replace('_', ' ')}
                                 </span>
                               </td>
-                              <td className="py-3 pr-4 text-right font-mono font-bold text-navy-900">
-                                ${inv.totalUsd.toFixed(2)} {inv.currency}
+                              <td className="py-3 pe-4 text-end font-mono font-bold text-navy-900">
+                                <bdi>{formatCurrency(inv.totalUsd)} {inv.currency}</bdi>
                               </td>
-                              <td className="py-3 pr-4 text-right font-mono text-rose-700">
-                                {inv.refundedAmountUsd > 0
-                                  ? `-$${inv.refundedAmountUsd.toFixed(2)}`
-                                  : '—'}
+                              <td className="py-3 pe-4 text-end font-mono text-rose-700">
+                                <bdi>
+                                  {inv.refundedAmountUsd > 0
+                                    ? `-${formatCurrency(inv.refundedAmountUsd)}`
+                                    : '—'}
+                                </bdi>
                               </td>
-                              <td className="py-3 text-right space-x-2 whitespace-nowrap">
+                              <td className="py-3 text-end space-x-2 whitespace-nowrap">
                                 <button
                                   type="button"
                                   onClick={() => setSelectedInvoice(inv)}
                                   className="px-2.5 py-1 font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <FileText className="w-3 h-3" aria-hidden="true" />
-                                  <span>View</span>
+                                  <span>{t('billing.viewBtn')}</span>
                                 </button>
                                 {canRefund && (
                                   <button
@@ -800,7 +826,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                                     }}
                                     className="px-2.5 py-1 font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded cursor-pointer"
                                   >
-                                    Refund
+                                    {t('billing.refundBtn')}
                                   </button>
                                 )}
                               </td>
@@ -872,41 +898,45 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
               <div className="space-y-6">
                 <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                   <h2 className="font-display text-lg font-bold text-navy-900">
-                    Payment Transactions ({overview.transactions?.length ?? 0})
+                    {t('billing.paymentTransactionsTitle', {
+                      count: overview.transactions?.length ?? 0,
+                    })}
                   </h2>
                   {(!overview.transactions || overview.transactions.length === 0) ? (
-                    <p className="text-xs text-slate-500">No payment transactions recorded yet.</p>
+                    <p className="text-xs text-slate-500">{t('billing.noTransactionsYet')}</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs border-collapse tabular-nums">
+                      <table className="w-full text-start text-xs border-collapse tabular-nums">
                         <thead>
                           <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="py-2 pr-4">Provider Reference</th>
-                            <th className="py-2 pr-4">Provider</th>
-                            <th className="py-2 pr-4">Status</th>
-                            <th className="py-2 pr-4 text-right">Amount</th>
-                            <th className="py-2 text-right">Timestamp</th>
+                            <th className="py-2 pe-4">{t('billing.colProviderRef')}</th>
+                            <th className="py-2 pe-4">{t('billing.colProvider')}</th>
+                            <th className="py-2 pe-4">{t('billing.colStatus')}</th>
+                            <th className="py-2 pe-4 text-end">{t('billing.colAmount')}</th>
+                            <th className="py-2 text-end">{t('billing.colTimestamp')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {overview.transactions.map((tx) => (
                             <tr key={tx.transactionId}>
-                              <td className="py-2.5 pr-4">
+                              <td className="py-2.5 pe-4">
                                 <p className="font-mono font-semibold text-navy-900">
-                                  {tx.providerTransactionRef}
+                                  <bdi>{tx.providerTransactionRef}</bdi>
                                 </p>
                                 <p className="text-[11px] text-slate-500">
-                                  {tx.environmentLabel}
+                                  <bdi>{tx.environmentLabel}</bdi>
                                   {tx.failureReason ? ` · ${tx.failureReason}` : ''}
                                 </p>
                               </td>
-                              <td className="py-2.5 pr-4 font-mono">{tx.providerId}</td>
-                              <td className="py-2.5 pr-4 uppercase font-semibold">{tx.status}</td>
-                              <td className="py-2.5 pr-4 text-right font-mono font-bold text-navy-900">
-                                ${tx.amountUsd.toFixed(2)} {tx.currency}
+                              <td className="py-2.5 pe-4 font-mono">
+                                <bdi>{tx.providerId}</bdi>
                               </td>
-                              <td className="py-2.5 text-right font-mono text-slate-500">
-                                {new Date(tx.createdAt).toLocaleString()}
+                              <td className="py-2.5 pe-4 uppercase font-semibold">{tx.status}</td>
+                              <td className="py-2.5 pe-4 text-end font-mono font-bold text-navy-900">
+                                <bdi>{formatCurrency(tx.amountUsd)} {tx.currency}</bdi>
+                              </td>
+                              <td className="py-2.5 text-end font-mono text-slate-500">
+                                <bdi>{formatDate(tx.createdAt)}</bdi>
                               </td>
                             </tr>
                           ))}
@@ -918,33 +948,33 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
 
                 <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                   <h2 className="font-display text-lg font-bold text-navy-900">
-                    Refund Ledger ({overview.refunds?.length ?? 0})
+                    {t('billing.refundLedgerTitle', { count: overview.refunds?.length ?? 0 })}
                   </h2>
                   {(!overview.refunds || overview.refunds.length === 0) ? (
-                    <p className="text-xs text-slate-500">No refunds recorded for this organization.</p>
+                    <p className="text-xs text-slate-500">{t('billing.noRefundsYet')}</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs border-collapse tabular-nums">
+                      <table className="w-full text-start text-xs border-collapse tabular-nums">
                         <thead>
                           <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="py-2 pr-4">Refund Ref</th>
-                            <th className="py-2 pr-4">Type &amp; Status</th>
-                            <th className="py-2 pr-4">Reason</th>
-                            <th className="py-2 text-right">Amount</th>
+                            <th className="py-2 pe-4">{t('billing.colRefundRef')}</th>
+                            <th className="py-2 pe-4">{t('billing.colTypeStatus')}</th>
+                            <th className="py-2 pe-4">{t('billing.colReason')}</th>
+                            <th className="py-2 text-end">{t('billing.colAmount')}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {overview.refunds.map((rf) => (
                             <tr key={rf.refundId}>
-                              <td className="py-2.5 pr-4 font-mono font-semibold text-navy-900">
-                                {rf.providerRefundRef}
+                              <td className="py-2.5 pe-4 font-mono font-semibold text-navy-900">
+                                <bdi>{rf.providerRefundRef}</bdi>
                               </td>
-                              <td className="py-2.5 pr-4 capitalize">
-                                {rf.refundType} · <strong>{rf.status}</strong> ({rf.environmentLabel})
+                              <td className="py-2.5 pe-4 capitalize">
+                                {rf.refundType} · <strong>{rf.status}</strong> (<bdi>{rf.environmentLabel}</bdi>)
                               </td>
-                              <td className="py-2.5 pr-4 text-slate-600">{rf.reason}</td>
-                              <td className="py-2.5 text-right font-mono font-bold text-rose-700">
-                                -${rf.amountUsd.toFixed(2)}
+                              <td className="py-2.5 pe-4 text-slate-600">{rf.reason}</td>
+                              <td className="py-2.5 text-end font-mono font-bold text-rose-700">
+                                <bdi>-{formatCurrency(rf.amountUsd)}</bdi>
                               </td>
                             </tr>
                           ))}
@@ -960,12 +990,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                   <h2 className="font-display text-base font-bold text-navy-900">
-                    Organization Billing Profile &amp; Tax ID
+                    {t('billing.billingProfile')}
                   </h2>
                   <div className="space-y-3 text-xs">
                     <div>
                       <label className="block font-semibold text-navy-900 mb-1">
-                        Customer Billing Name
+                        {t('billing.billingName')}
                       </label>
                       <input
                         type="text"
@@ -975,9 +1005,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-navy-900 mb-1">Billing Email</label>
+                      <label className="block font-semibold text-navy-900 mb-1">
+                        {t('billing.billingEmail')}
+                      </label>
                       <input
                         type="email"
+                        dir="ltr"
                         value={profileEmail}
                         onChange={(e) => setProfileEmail(e.target.value)}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg"
@@ -985,7 +1018,7 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                     </div>
                     <div>
                       <label className="block font-semibold text-navy-900 mb-1">
-                        Billing Address
+                        {t('billing.billingAddress')}
                       </label>
                       <input
                         type="text"
@@ -996,9 +1029,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-semibold text-navy-900 mb-1">Country</label>
+                        <label className="block font-semibold text-navy-900 mb-1">
+                          {t('billing.countryCode')}
+                        </label>
                         <input
                           type="text"
+                          dir="ltr"
                           value={profileCountry}
                           onChange={(e) => setProfileCountry(e.target.value)}
                           className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono uppercase"
@@ -1006,10 +1042,11 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                       </div>
                       <div>
                         <label className="block font-semibold text-navy-900 mb-1">
-                          Tax / VAT Registration #
+                          {t('billing.taxId')}
                         </label>
                         <input
                           type="text"
+                          dir="ltr"
                           value={profileTaxId}
                           onChange={(e) => setProfileTaxId(e.target.value)}
                           className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"
@@ -1024,17 +1061,17 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                       onClick={() => void handleSaveBillingProfile()}
                       className="px-4 py-2 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg cursor-pointer"
                     >
-                      Save Billing Profile
+                      {t('billing.saveBillingProfileBtn')}
                     </button>
                   )}
                 </section>
 
                 <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
                   <h2 className="font-display text-base font-bold text-navy-900">
-                    MockPaymentProvider Recurring &amp; Webhook Sandbox (TEST)
+                    {t('billing.sandboxTitle')}
                   </h2>
                   <p className="text-xs text-slate-600">
-                    Deterministically exercise renewal cycles, payment failure grace periods, retries, duplicate webhook deduplication, and invalid signature rejection.
+                    {t('billing.sandboxDesc')}
                   </p>
                   {activeOrgCapabilities.canEditOrgSettings ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -1042,46 +1079,46 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                         type="button"
                         disabled={mutating}
                         onClick={() => void handleSimulateScenario('successful_renewal')}
-                        className="px-3 py-2 font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-left cursor-pointer"
+                        className="px-3 py-2 font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-start cursor-pointer"
                       >
-                        Simulate Successful Renewal
+                        {t('billing.simSuccessRenewal')}
                       </button>
                       <button
                         type="button"
                         disabled={mutating}
                         onClick={() => void handleSimulateScenario('failed_recurring_payment')}
-                        className="px-3 py-2 font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg text-left cursor-pointer"
+                        className="px-3 py-2 font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg text-start cursor-pointer"
                       >
-                        Simulate Failed Renewal (Grace Period)
+                        {t('billing.simFailedRenewal')}
                       </button>
                       <button
                         type="button"
                         disabled={mutating}
                         onClick={() => void handleSimulateScenario('retry_payment_succeed')}
-                        className="px-3 py-2 font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg text-left cursor-pointer"
+                        className="px-3 py-2 font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg text-start cursor-pointer"
                       >
-                        Simulate Retry Payment Success
+                        {t('billing.simRetrySuccess')}
                       </button>
                       <button
                         type="button"
                         disabled={mutating}
                         onClick={() => void handleSimulateScenario('duplicate_webhook_test')}
-                        className="px-3 py-2 font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg text-left cursor-pointer"
+                        className="px-3 py-2 font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 rounded-lg text-start cursor-pointer"
                       >
-                        Test Duplicate Webhook Idempotency
+                        {t('billing.simDupWebhook')}
                       </button>
                       <button
                         type="button"
                         disabled={mutating}
                         onClick={() => void handleSimulateScenario('invalid_signature_webhook_test')}
-                        className="px-3 py-2 font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-left sm:col-span-2 cursor-pointer"
+                        className="px-3 py-2 font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-start sm:col-span-2 cursor-pointer"
                       >
-                        Test Invalid Webhook Signature Rejection
+                        {t('billing.simInvalidWebhook')}
                       </button>
                     </div>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      Organization Owner or Admin role required to run sandbox lifecycle tests.
+                      {t('billing.sandboxDesc')}
                     </p>
                   )}
                 </section>
@@ -1094,8 +1131,12 @@ export function OrganizationBillingView({ onNavigate }: OrganizationBillingViewP
                 onClick={() => onNavigate({ page: 'pricing' })}
                 className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
-                <span>Compare All Plan Tiers &amp; Limits</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('billing.compareAllTiersBtn')}</span>
+                {isRTL ? (
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
               </button>
             </div>
           </>
